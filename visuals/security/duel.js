@@ -31,7 +31,7 @@ function place(n){
  oldSide=side;
 }
 function resize(){
- const r=canvas.getBoundingClientRect();width=r.width;height=r.height;ratio=Math.min(devicePixelRatio||1,2);mobile=matchMedia('(max-width:760px)').matches;
+ const r=canvas.getBoundingClientRect();width=r.width;height=r.height;ratio=Math.min(devicePixelRatio||1,2);mobile=matchMedia('(max-width:760px), (max-width:1050px) and (orientation:portrait)').matches;
  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
  place(pos);draw()
 }
@@ -56,7 +56,7 @@ function begin(e){
  cancelAnimationFrame(snap);
  source=e.currentTarget===ticks?ticks:stage;
  const rect=source.getBoundingClientRect();
- offset=(grip.contains(e.target)||e.currentTarget===q('.arrows'))?(e.clientX-rect.left)/rect.width-pos:0;
+ offset=(grip.contains(e.target))?(e.clientX-rect.left)/rect.width-pos:0;
  down=e.pointerId;moved=true;
  e.currentTarget.setPointerCapture(down);story.classList.add('held');move(e);
 }
@@ -66,7 +66,7 @@ function end(e){
  if(e.type==='pointercancel'){place(.5);draw();return}
  if(Math.abs(pos-.5)<.045||Math.abs(pos-.5)>.10)settle()
 }
-for(const el of [stage,ticks,q('.arrows')]){
+for(const el of [stage,ticks]){
  listen(el,'pointerdown',begin);listen(el,'pointermove',e=>{
  if(e.pointerId===down)move(e);
  if(el===stage){const r=canvas.getBoundingClientRect();mouseX=e.clientX-r.left;mouseY=e.clientY-r.top}
@@ -86,6 +86,31 @@ function setPause(){
  q('.stop path').setAttribute('d',paused?'M3 1 15 8 3 15Z':'M3 2h3v12H3zM10 2h3v12h-3z');
 }
 const folio=this.closest('#folio');
+const guide=folio.querySelector('.jump-security');
+const panel=this.closest('section');
+function clearFragment(){
+ if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+}
+function jump(){
+ clearFragment();
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start',behavior:'instant'});
+}
+if(guide)listen(guide,'click',jump);
+// Old links should land here too, then use the canonical Work address.
+function resume(){
+ if(panel.isConnected&&location.hash.slice(1)===panel.id)jump();
+}
+listen(window,'hashchange',resume);
+listen(document,'astro:page-load',resume);
+if(document.readyState==='complete')requestAnimationFrame(resume);
+else listen(window,'load',resume);
+function align(){
+ panel.toggleAttribute('data-aligned',Math.abs(panel.getBoundingClientRect().top)<1.5);
+}
+listen(window,'scroll',align);
+listen(window,'resize',align);
+align();
 function syncPause(value){
  paused=value;
  setPause();
@@ -100,7 +125,7 @@ function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 const sparks=Array.from({length:130},()=>[rand(),rand(),rand(),rand()]);
 const reds=['#f72b24','#fe5b50','#ffadaa'],blues=['#107cff','#36baff','#b3e6ff'];
 function draw(){
- const t=clock,split=width*pos,w=width,h=height,cx=w/2,cy=h*.495,size=mobile?Math.min(w*.94,445):Math.min(w*.47,h*1.01);
+ const t=clock,split=width*pos,w=width,h=height,cx=w/2,cy=h*.495,size=mobile?Math.min(w,h):Math.min(w*.48,h);
  ctx.clearRect(0,0,w,h);
 
  ctx.save();

@@ -11,8 +11,8 @@ const [c,w,a,d,s]=projects;
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 ---
 <Base title="Work" description="Explore five illustrative project concepts, from a product store and automated bookings to order analytics and supplier payment security.">
-<link rel="stylesheet" href={import.meta.env.BASE_URL + 'visuals/security/duel.css?v=2'} />
-<script is:inline type="module" src={import.meta.env.BASE_URL + 'visuals/security/duel.js?v=2'}></script>
+<link rel="stylesheet" href={import.meta.env.BASE_URL + 'visuals/security/duel.css?v=3'} />
+<script is:inline type="module" src={import.meta.env.BASE_URL + 'visuals/security/duel.js?v=3'}></script>
 <div id="folio">
  <header class="work-intro wrap">
   <p class="work-note">Illustrative concepts · Sample data · No client projects shown</p>
@@ -24,7 +24,11 @@ const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
    <span aria-hidden="true" class="cut-type">{[...'the work.'].map(l=><i class:list={[{wordspace:l===' '}]}>{l===' '?'\u00a0':l}</i>)}</span>
   </h1>
   <div class="work-guide">
-   <nav aria-label="Jump to project">{projects.map(p=><a href={'#'+p.id}><Emblem id={p.type}/>{p.service}</a>)}</nav>
+   <nav aria-label="Jump to project">{projects.map(p=>
+     p.type === 'security'
+       ? <button type="button" class="jump-security" aria-controls={p.id}><Emblem id={p.type}/>{p.service}</button>
+       : <a href={'#'+p.id}><Emblem id={p.type}/>{p.service}</a>
+   )}</nav>
    <button class="freeze" type="button" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><span></span></button>
   </div>
  </header>

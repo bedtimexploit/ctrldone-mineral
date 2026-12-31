@@ -2,8 +2,8 @@
 const { project } = Astro.props;
 const contact = import.meta.env.BASE_URL + 'contact/?service=security';
 ---
-<section id={project.id} aria-labelledby="duel-label">
-  <security-duel class="wrap">
+<section id={project.id} aria-labelledby="duel-label" tabindex="-1">
+  <security-duel>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="security-diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="security-next" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -34,15 +34,12 @@ const contact = import.meta.env.BASE_URL + 'contact/?service=security';
 </div>
 </div>
 <div class="strip">
-<div class="arrows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M2 12h20"/></svg></div>
+<button class="report-link" aria-haspopup="dialog">Sample report <svg><use href="#security-next"/></svg></button>
 <div class="ticks"></div>
 <button class="stop" type="button" aria-label="Pause animation"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h3v12H3zM10 2h3v12h-3z"/></svg></button>
 </div>
 </div>
-<div class="duel-details">
-  <button class="report-link" aria-haspopup="dialog">Sample report <svg><use href="#security-next"/></svg></button>
-  <span>{project.name}</span>
-</div>
+<span class="sr-only">{project.name}</span>
 <dialog aria-labelledby="reportHeading">
 <button class="close" aria-label="Close report">×</button>
 <small>Sample report &nbsp; / &nbsp; Fictional case</small>
