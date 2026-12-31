@@ -13,7 +13,5 @@ export const projects=[
  {id:'orders',type:'data',service:'Data',name:'Sample order dataset',headline:'The November rush.',
   copy:'A fictional order dataset shows a seasonal rise in November. Compare order volume, completed deliveries and cancellations across the year.',
   year:2025,metrics:['Orders','Delivered','Cancelled'],values:orders},
- {id:'accounts',type:'security',service:'Cybersecurity',name:'Finance team security concept',headline:'Who gets the files?',
-  copy:'A fictional finance team gets safer invoice handling. Email filters flag suspicious attachments, and staff confirm their identity before opening sensitive files.',
-  steps:['Email screened','Identity verified','Access granted']}
+ {id:'accounts',type:'security',service:'Cybersecurity',name:'Supplier payment security'}
 ];

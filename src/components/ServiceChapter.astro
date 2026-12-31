@@ -1,5 +1,4 @@
 ---
-import SecurityDuel from './SecurityDuel.astro';
 import Scene from './Scene.astro';
 import Emblem from './Emblem.astro';
 import { sequence, servicePath } from '../data/stories.js';
@@ -7,7 +6,6 @@ import { brand } from '../config/domain.mjs';
 const { s, entry = false } = Astro.props;
 const Label = entry ? 'h1' : 'div';
 ---
-{s.id === 'security' ? <SecurityDuel s={s} entry={entry}/> : (
 <article class:list={['story-pair',{'art-first':sequence.indexOf(s)%2===0}]}
   id={s.id} data-entry={entry || undefined}
   data-path={servicePath(s)} data-title={brand+' | '+s.title} data-description={s.sub}>
@@ -19,4 +17,3 @@ const Label = entry ? 'h1' : 'div';
   </div>
   <div class="playfield" data-pattern={s.id}><Scene s={s}/></div>
 </article>
-)}

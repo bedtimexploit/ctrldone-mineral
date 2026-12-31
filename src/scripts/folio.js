@@ -120,7 +120,7 @@ export function mountWork(){
    on(el,'focus',inspect);on(el,'click',inspect);on(el,'pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))inspect()});
  });
  const chapters=all('.chapter').map(el=>({el,id:el.id,scene:el.querySelector('.work-scene'),p:0,goal:0,visible:false,elapsed:0,cache:-1}));
- const intro=$('.work-intro'),stamps=all('.check-track span'),coffee=$('.coffee-scene');
+ const intro=$('.work-intro'),coffee=$('.coffee-scene');
  const draw=makeRoutes($('.shipments'));
  let frozen=false,reduced=preference.matches,raf=0,then=0,dirty=true,resized=true,introActive=false;
  let start,idle;
@@ -173,16 +173,6 @@ export function mountWork(){
     if(ch.id==='orders'){
       tl.fromTo(many('.bar span'),{scaleY:.04},{scaleY:1,duration:.32,stagger:.033,ease:'power3.out'},.106)
        .fromTo(at('.plothead'),{y:17},{y:0,duration:.42},.18);
-    }
-    if(ch.id==='accounts'){
-      tl.fromTo(at('.vault-seal'),{scale:1.58},{scale:1,duration:.79},0)
-       .fromTo(at('.file-body'),{scale:.62},{scale:1,duration:.49},.02)
-       .fromTo(at('.sheet-in'),{y:-50},{y:9,duration:.38},.21)
-       .fromTo(at('.scan-band'),{y:-132,opacity:0},{y:-118,opacity:1,duration:.13},.13)
-       .to(at('.scan-band'),{y:119,duration:.34,ease:'sine.inOut'},.26)
-       .to(at('.scan-band'),{opacity:0,duration:.08},.60)
-       .fromTo(at('.guard-mark'),{scale:.51},{scale:1,duration:.25,ease:'back.out(1.3)'},.46)
-       .fromTo(at('.guard-tick'),{strokeDasharray:1,strokeDashoffset:1},{strokeDashoffset:0,duration:.17},.54);
     }
    }
  },root);
@@ -246,7 +236,6 @@ export function mountWork(){
       ch.resizeCanvas=false;
       if(!stop)running=true;
     }
-    if(ch.id==='accounts'&&change)stamps.forEach((el,i)=>el.classList.toggle('verified',p>=[.26,.49,.68][i]));
     if(!stop&&ch.p!==ch.goal)running=true;
    }
    resized=false;

@@ -31,10 +31,10 @@ export const stories=[
  },{
   id:'security',slug:'cybersecurity',title:'Cybersecurity',line:['We secure','systems.'],
   copy:'Let staff update orders while keeping customer lists private.',
-  headline:'Who gets paid?',
-  detail:'We test whether a compromised account could redirect a supplier payment and whether your team could stop it.',
-  action:'Discuss an assessment',
-  sub:'Test how your team would spot and stop a diverted payment.'
+  headline:'The right keys for each shift.',
+  detail:'A barista needs to mark an order ready. They don’t need to export customer details. We review staff accounts, set permissions by role and test that sensitive actions stay restricted.',
+  action:'Review access',
+  sub:'Review staff access and protect customer data.'
  },{
   id:'network',slug:'cloud',title:'Cloud & networks',line:['We link','branches.'],
   copy:'Keep tills and cloud tools connected when a branch loses its main line.',

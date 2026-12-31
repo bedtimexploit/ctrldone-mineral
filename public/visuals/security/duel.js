@@ -1,4 +1,4 @@
-// Each service chapter can arrive inside a template or via Astro navigation.
+// Reconnect the interactive Work card after Astro navigation.
 class SecurityDuel extends HTMLElement {
  connectedCallback(){
  if(this.dispose)return;
@@ -85,7 +85,16 @@ function setPause(){
  q('.stop').setAttribute('aria-label',paused?'Play animation':'Pause animation');
  q('.stop path').setAttribute('d',paused?'M3 1 15 8 3 15Z':'M3 2h3v12H3zM10 2h3v12h-3z');
 }
-q('.stop').onclick=()=>{paused=!paused;setPause();if(paused){cancelAnimationFrame(snap);draw()}};
+const folio=this.closest('#folio');
+function syncPause(value){
+ paused=value;
+ setPause();
+ if(paused){cancelAnimationFrame(snap);draw()}
+}
+q('.stop').onclick=()=>syncPause(!paused);
+const transport=new MutationObserver(()=>syncPause(folio.classList.contains('stopped')));
+transport.observe(folio,{attributeFilter:['class']});
+if(folio.classList.contains('stopped'))paused=true;
 let seed=17035;
 function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 const sparks=Array.from({length:130},()=>[rand(),rand(),rand(),rand()]);
@@ -141,6 +150,7 @@ sizeObserver.observe(canvas);
 visibilityObserver.observe(story);
 this.dispose=()=>{
  controller.abort();
+ transport.disconnect();
  sizeObserver.disconnect();
  visibilityObserver.disconnect();
  cancelAnimationFrame(snap);
