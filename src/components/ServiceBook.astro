@@ -13,6 +13,8 @@ const Heading = service ? 'h2' : 'h1';
 const Before = service ? 'template' : 'div';
 ---
 <Base title={service?.title ?? 'Services'} description={service?.sub ?? description}>
+  <link rel="stylesheet" href={import.meta.env.BASE_URL + 'visuals/security/duel.css'} />
+  <script is:inline type="module" src={import.meta.env.BASE_URL + 'visuals/security/duel.js'}></script>
   <div class="services-book wrap" data-studio>
     <Before>
       <header class="chapter-head" data-path="/services/" data-title={overview.fullTitle} data-description={description}>
