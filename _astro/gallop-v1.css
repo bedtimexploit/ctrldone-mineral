@@ -1,0 +1,57 @@
+@font-face{font-family:Anton;src:url("../fonts/anton-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+body:has(ctrl-gallop){--mane:#ade8d9;--night:#060809}
+body:has(ctrl-gallop) .site-header:not(.is-scrolled){background:transparent;box-shadow:none;position:sticky}
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled):before{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+body:has(ctrl-gallop) .site-header:not(.is-scrolled) .in{width:94%;max-width:none;margin:auto}
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) :is(.logo,.ctrl-done,.ctrl-period,.menu-btn){color:#fff}
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .ctrl-mark :is(.ctrl-top,.ctrl-base){background:var(--mane);color:var(--night);box-shadow:none;border:0;border-radius:.14em}
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .ctrl-mark :is(.ctrl-spill,.ctrl-tip,.ctrl-lamp){display:none}
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .ctrl-mark .ctrl-top{inset:0;font-size:.72em}
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .ctrl-legend{font-weight:900;text-shadow:none}
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .menu-btn span,
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .menu-btn span:before,
+body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .menu-btn span:after{background:#fff}
+body:has(ctrl-gallop) .site-header:not(.is-scrolled) .header-cta .btn{display:none}
+@media(min-width:961px){
+ body:has(ctrl-gallop) .site-header:not(.is-scrolled) .nav{margin-left:auto;gap:clamp(22px,2.8vw,64px)}
+ body:has(ctrl-gallop) .site-header:not(.is-scrolled) :is(.header-cta,.nav-marker,.nav>a:first-child){display:none}
+ body:has(ctrl-gallop) .site-header:not(.is-scrolled) .nav>:is(a,.nav-group)>:is(a,button),body:has(ctrl-gallop) .site-header:not(.is-scrolled) .nav>a{color:#fff}
+}
+body:has(ctrl-gallop) #main{margin-top:calc(-1 * var(--header-h))}
+ctrl-gallop{display:block;isolation:isolate;position:relative;overflow:hidden;width:100%;height:100svh;min-height:350px;color:white;background:var(--night)}
+ctrl-gallop canvas{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+ctrl-gallop h1{position:absolute;left:3%;bottom:6.5%;margin:0;padding:0;text-align:left;font:400 min(8.1vw,14.8svh)/1.06 Anton,Impact,sans-serif;letter-spacing:-.028em;white-space:nowrap;text-shadow:0 2px 12px var(--night),0 0 22px var(--night)}
+ctrl-gallop h1 span{display:block;color:var(--mane)}
+ctrl-gallop h1 span+span{color:#f7f7f4;font-size:.642em;margin-top:.108em;letter-spacing:-.016em}
+ctrl-gallop .go{position:absolute;right:4%;bottom:max(86px,12%);width:clamp(48px,5vw,92px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1.5px solid currentColor;color:white;transition:color .25s,background .25s}
+ctrl-gallop .go:hover{color:var(--night);background:var(--mane)}
+ctrl-gallop .go svg{width:52%;height:52%}
+ctrl-gallop button{position:absolute;inset:auto 3% 1% auto;color:#bbb;background:transparent;display:grid;place-items:center;width:44px;height:44px;border:0;cursor:pointer}
+ctrl-gallop button:before{content:'';border:solid currentColor;border-width:0 2px;width:7px;height:10px;box-sizing:border-box}
+ctrl-gallop button.stopped:before{border-width:6px 0 6px 9px;border-color:transparent transparent transparent currentColor}
+ctrl-gallop button[hidden]{display:none}
+body:not(.chat-open):has(ctrl-gallop):has(.site-header:not(.is-scrolled)) #chat-root{visibility:hidden}
+@media(max-aspect-ratio:104/100){
+ ctrl-gallop h1{left:5%;bottom:max(74px,11%);font-size:min(14.3vw,12svh)}
+ ctrl-gallop .go{right:5%;bottom:2%;width:44px}
+ ctrl-gallop button{right:auto;left:2%;bottom:2%}
+}
+@media(max-height:550px) and (min-aspect-ratio:105/100){
+ ctrl-gallop .go{bottom:16%;width:40px}
+ ctrl-gallop button{bottom:0}
+}
+body:has(ctrl-gallop) .site-header:not(.is-scrolled) .in{padding-inline:0}
+body:not(.chat-open):has(ctrl-gallop):has(.site-header:not(.is-scrolled)) #chat-root .chat-launcher{visibility:hidden;pointer-events:none}
+body:has(ctrl-gallop) .site-header:not(.is-scrolled) .ctrl-mark .ctrl-base:before{display:none}
+body:has(ctrl-gallop) .site-header:not(.is-scrolled) .ctrl-mark .ctrl-top{transform:none!important}
+
+
+@media(max-width:960px){
+ body:has(ctrl-gallop):not(.menu-open) .site-header:not(.is-scrolled) .in{padding-inline:0;width:90%}
+}
+@media(max-width:550px) and (max-height:630px){
+ ctrl-gallop h1{font-size:min(14vw,10svh);bottom:65px}
+}
+@media(min-width:961px){
+ body:has(ctrl-gallop) .site-header:not(.is-scrolled) .nav>a:nth-last-of-type(2) .roll{padding-right:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='none' stroke='white' stroke-width='1.35' d='M2 12L12 2M3 2h9v9'/%3E%3C/svg%3E") right center/12px 12px no-repeat}
+}
