@@ -1,10 +1,5 @@
 import { gsap } from 'gsap';
-import { CustomEase } from 'gsap/CustomEase';
 import { drawScene, signal } from './reel-art.js';
-
-gsap.registerPlugin(CustomEase);
-const glide = CustomEase.create('reelGlide', '0.38,0.08,0.2,1');
-const clamp = gsap.utils.clamp;
 
 function animateArt(scene) {
   const q = s => [...scene.querySelectorAll(s)];
@@ -39,18 +34,10 @@ function animateArt(scene) {
         .from(q('.reply'),{y:32,scale:.8,opacity:0,duration:.6},1.35)
         .to(q('.reel-message'),{y:-18,opacity:0,stagger:.1,duration:.42},4.2);
       break;
-    case 'security': {
-      const [red,blue] = q('img');
-      loop.fromTo(red,{xPercent:-9},{xPercent:0,duration:1.35},0)
-        .fromTo(blue,{xPercent:9},{xPercent:0,duration:1.35},0)
-        .fromTo(q('.scan'),{top:'7%',opacity:0},{top:'89%',opacity:1,duration:1.18},.64)
-        .to(q('.scan'),{opacity:0,duration:.25},1.82)
-        .from(q('.seal'),{scale:0,rotationY:180,duration:.6,ease:'back.out(2)'},1.45)
-        .to(q('.seal'),{opacity:0,duration:.35},3.4)
-        .to(red,{xPercent:-9,duration:1.24},3.5)
-        .to(blue,{xPercent:9,duration:1.24},3.5);
+    case 'security':
+      loop.to(q('.knight-red'),{xPercent:3,scale:1.035,duration:3.8,yoyo:true,repeat:1},0)
+        .to(q('.knight-blue'),{xPercent:-3,scale:1.035,duration:3.8,yoyo:true,repeat:1},0);
       break;
-    }
     case 'seo': {
       const photos = q('img').reverse();
       const places = [
@@ -74,263 +61,137 @@ function animateArt(scene) {
   return loop;
 }
 
-// Slide a pre-painted fog strip with the card. Only transform and opacity
-// change on the large layers, avoiding a new full-screen mask each frame.
-function transition(old, next, slice, direction, controls) {
-  const color = getComputedStyle(next).getPropertyValue('--surface');
-  const edge = direction > 0 ? 'bottom' : 'top';
-  slice.style.background = `linear-gradient(to ${edge},transparent,${color} 98%)`;
-  slice.style.top = direction > 0 ? '-32%' : '100%';
-  return gsap.timeline({defaults:{ease:glide}})
-    .to(old.children,{yPercent:-direction*12,scale:.92,opacity:0,duration:.48},0)
-    .fromTo(next,{yPercent:direction*100},{yPercent:0,duration:.56},0)
-    .fromTo(slice,{yPercent:direction*312.5},{yPercent:0,duration:.56},0)
-    .fromTo(slice,{autoAlpha:0},{autoAlpha:1,duration:.1,ease:'none'},0)
-    .to(controls,{color:getComputedStyle(next).color,duration:.14},direction>0?.04:.29)
-    .from(next.querySelector('.reel-art'),{yPercent:-direction*25,scale:1.12,rotation:direction*5,duration:.68},0)
-    .from(next.querySelectorAll('small,h2 span,p,a'),
-      {opacity:0,y:direction*34,stagger:.026,duration:.4,ease:'power2.out'},.17);
-}
-
-// Convert a wheel burst or one finger swipe into a single service change.
-// Leave page boundaries, pinch zoom, horizontal gestures and normal links alone.
-function gestures(target, navigate, signal) {
-  let lastWheel = -Infinity, distance = 0, consumed = false, touch;
-  const options = {signal, passive:false};
-  target.addEventListener('wheel', event => {
-    if (!event.cancelable || event.ctrlKey || event.shiftKey || event.metaKey ||
-        Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-    const direction = Math.sign(delta);
-    if (event.timeStamp-lastWheel > 160 || direction*distance < 0) {
-      consumed = false;
-      distance = 0;
-    }
-    lastWheel = event.timeStamp;
-    distance += delta;
-    if (consumed) {
-      event.preventDefault();
-      return;
-    }
-    const ready = Math.abs(distance) >= 32;
-    if (navigate(direction,ready)) {
-      event.preventDefault();
-      consumed = ready;
-    }
-  },options);
-
-  target.addEventListener('touchstart', event => {
-    const point = event.touches[0];
-    touch = event.touches.length===1 ? {x:point.clientX,y:point.clientY,handled:false} : null;
-  }, {signal,passive:true});
-  target.addEventListener('touchmove', event => {
-    if (!touch || !event.cancelable || event.touches.length!==1) return;
-    const dx = touch.x-event.touches[0].clientX;
-    const dy = touch.y-event.touches[0].clientY;
-    if (touch.handled) {
-      event.preventDefault();
-      return;
-    }
-    if (Math.abs(dx)>=Math.abs(dy)) {
-      touch=null;
-      return;
-    }
-    const ready = Math.abs(dy)>=34;
-    if (navigate(Math.sign(dy),ready)) {
-      event.preventDefault();
-      touch.handled=ready;
-    } else touch=null;
-  },options);
-}
-
+// Articles always occupy their actual position in the document. Observers
+// control only playback and navigation indicators, never the scroll offset.
 class ServiceReel extends HTMLElement {
   connectedCallback() {
     if (this.dispose) return;
     const controller = new AbortController();
-    const on = (target, event, fn) => target.addEventListener(event, fn, {signal:controller.signal});
+    const on = (target,event,fn) => target.addEventListener(event,fn,{signal:controller.signal});
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const stage = this.querySelector('.reel-stage');
-    const scenes = [...stage.querySelectorAll('.scene')];
-    const controls = stage.querySelector('.reel-controls');
-    const stops = [...controls.querySelectorAll('.stops button')];
-    const pause = controls.querySelector('.reel-pause');
-    const slice = stage.querySelector('.slice');
+    const scenes = [...this.querySelectorAll('.scene')];
+    const pauses = [...this.querySelectorAll('.reel-pause')];
     const canvases = scenes.map(scene => scene.querySelector('canvas'));
-    const field = document.createElement('canvas');
-    field.className='reel-signal';
-    field.setAttribute('aria-hidden','true');
     const art = scenes.map(animateArt);
-    const last = scenes.length-1;
-    let current = -1, step = 0, paused = false, visible = true;
-    let raf = 0, previous = 0, time = 0;
-    let move, tilt;
-    const top = () => this.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).top);
-    function finish() {
-      if (!move) return;
-      move.kill();
-      move = null;
-      slice.style.visibility='hidden';
-      const scene = scenes[current];
-      const old = stage.querySelector('.exiting');
-      old.classList.remove('exiting');
-      gsap.set([scene,...old.children,...scene.querySelectorAll('.reel-art,small,h2 span,p,a')],
-        {clearProps:'transform,opacity'});
-      playback();
-    }
-    function running() {
-      return !paused && visible && !document.hidden && current>=0;
-    }
+    const visible = new Set();
+    let paused = false, current = -1, frame = 0, previous = 0, time = 0;
+    const running = () => !paused && !reduced.matches && !document.hidden;
+
     function tick(now) {
-      raf = 0;
-      if (!running() || move || !canvases[current]) return;
-      if (now-previous>=30) {
-        time += Math.min(50,now-previous)/1000;
-        previous=now;
+      frame = 0;
+      if (!running() || !canvases[current] || !visible.has(current)) return;
+      if (now-previous >= 30) {
+        time += Math.min(50, now-previous)/1000;
+        previous = now;
         drawScene(canvases[current],time);
       }
-      raf=requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     }
+
     function playback() {
-      art.forEach((loop,i)=>loop.paused(!running() || i!==current));
-      if (running() && canvases[current] && !move && !raf) raf=requestAnimationFrame(tick);
-    }
-    function select(index, animate=true) {
-      if (index===current) return;
-      const old=scenes[current], next=scenes[index];
-      finish();
-      tilt?.kill();
-      old?.querySelector('.reel-depth').removeAttribute('style');
-      const dir = Math.sign(index-current);
-      current=index;
-      scenes.forEach((scene,i)=>{
-        scene.classList.toggle('active',i===index);
-        scene.inert=i!==index;
-        stops[i].setAttribute('aria-current', String(i===index));
-      });
-      controls.querySelector('[data-step="-1"]').disabled=index===0;
-      controls.querySelector('[data-step="1"]').disabled=index===last;
-      controls.querySelector('[role=status]').textContent=next.querySelector('h2').textContent.trim();
-      next.prepend(field);
-      signal(field,0,getComputedStyle(next).getPropertyValue('--tone'));
-      if (canvases[index]) drawScene(canvases[index],time);
-      playback();
-      if (paused && !art[index].time()) art[index].pause(2.3);
-      if (old && animate && !paused) {
-        old.classList.add('exiting');
-        move=transition(old,next,slice,dir,controls);
-        move.eventCallback('onComplete',finish);
-      } else controls.style.color=getComputedStyle(next).color;
-    }
-    // Keep the browser scrollbar, history and direct service links in sync.
-    const sample = () => {
-      if (step) select(clamp(0,last,Math.round(-top()/step)));
-    };
-    const jump = index => {
-      if (!step || index<0 || index>last) return;
-      window.scrollTo({top:scrollY + top() + index*step,behavior:'instant'});
-      select(index);
-    };
-    const navigate = (direction,ready)=>{
-      if (!step || document.body.matches('.menu-open,.chat-open')) return false;
-      const offset=-top();
-      if (offset < -2) return false;
-      // A fling up from the footer should land at the last card first.
-      const index=offset>last*step+2 && direction<0 ? last : current+direction;
-      if (index<0 || index>last) return false;
-      if (ready) jump(index);
-      return true;
-    };
-    for (const target of [stage,document.querySelector('.site-header'),document.querySelector('.site-footer')]) {
-      if (target) gestures(target,navigate,controller.signal);
-    }
-    const hashJump = () => jump(scenes.findIndex(s=>'#'+s.id===location.hash));
-    const layout = () => {
-      const stack = reduced.matches || innerHeight < (innerWidth<=780 ? 635 : 560);
-      // The mobile browser chrome can resize without changing the svh stage.
-      if (step && !stack && field.height===stage.offsetHeight &&
-          field.width===Math.min(stage.offsetWidth,1680)) return;
-      this.toggleAttribute('playing',!stack);
-      finish();
-      tilt?.kill();
-      if (stack) {
-        step=0;
-        current=-1;
-        this.style.height='';
-        field.remove();
-        scenes.forEach((s,i)=>{
-          s.inert=false;
-          s.querySelector('.reel-depth').removeAttribute('style');
-          s.classList.remove('active');
-          art[i].pause(2.3);
-          if (canvases[i]) drawScene(canvases[i],1);
-        });
-        return;
+      art.forEach((loop,i) => loop.paused(!running() || !visible.has(i)));
+      if (running() && canvases[current] && visible.has(current) && !frame) {
+        frame = requestAnimationFrame(tick);
       }
-      const height=stage.offsetHeight;
-      const preserve = step && Math.abs(top()+step*current)<2;
-      step=Math.round(height*.78);
-      this.style.height=height+last*step+'px';
-      field.width=Math.min(stage.offsetWidth,1680);
-      field.height=height;
-      if (preserve) jump(current);
-      else sample();
-      controls.style.color=getComputedStyle(scenes[current]).color;
-      signal(field,0,getComputedStyle(scenes[current]).getPropertyValue('--tone'));
+    }
+
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const index = scenes.indexOf(entry.target);
+        if (entry.isIntersecting) visible.add(index);
+        else visible.delete(index);
+      }
+      playback();
+    });
+    const center = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= .45) current = scenes.indexOf(entry.target);
+      }
+      playback();
+    }, {threshold:.45});
+
+    // Only explicit navigation controls move the viewport. The browser
+    // handles swipes, wheels, fragments, focus, and back/forward restoration.
+    scenes.forEach((scene,index)=>{
+      const controls = scene.querySelector('.reel-controls');
+      const stops = [...controls.querySelectorAll('.stops button')];
+      function go(target) {
+        if (!scenes[target]) return;
+        scenes[target].scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+        scenes[target].querySelector('.stops [aria-current=true]').focus({preventScroll:true});
+      }
+      stops.forEach((button,i)=>on(button,'click',()=>go(i)));
+      controls.querySelectorAll('[data-step]').forEach(button=>{
+        on(button,'click',()=>go(index+Number(button.dataset.step)));
+      });
+      on(controls,'keydown',event=>{
+        if (event.key!=='ArrowRight' && event.key!=='ArrowLeft') return;
+        event.preventDefault();
+        go(index+(event.key==='ArrowRight'?1:-1));
+      });
+      on(pauses[index],'click',()=>{
+        paused=!paused;
+        this.toggleAttribute('paused',paused);
+        for (const button of pauses) {
+          button.setAttribute('aria-label',paused?'Play motion':'Pause motion');
+        }
+        playback();
+      });
+    });
+    const mode = () => {
+      this.toggleAttribute('playing',!reduced.matches);
+      if (reduced.matches) art.forEach(loop=>loop.pause(2.3));
+      playback();
     };
-    on(window,'scroll',sample);
-    on(window,'resize',layout);
-    on(window,'hashchange',hashJump);
-    on(reduced,'change',layout);
+    on(reduced,'change',mode);
     on(document,'visibilitychange',playback);
-    stops.forEach((button,i)=>on(button,'click',()=>jump(i)));
-    controls.querySelectorAll('[data-step]').forEach(button=>{
-      on(button,'click',()=>jump(current+Number(button.dataset.step)));
-    });
-    on(controls,'keydown',e=>{
-      if (e.key==='ArrowRight'||e.key==='ArrowLeft') {
-        e.preventDefault();
-        jump(current+(e.key==='ArrowRight'?1:-1));
-        stops[current].focus({preventScroll:true});
+    // One painted field per dark, digital scene; no text rasterization on scroll.
+    const fields = [];
+    scenes.forEach((scene,i)=>{
+      visibility.observe(scene);
+      center.observe(scene);
+      if (canvases[i]) {
+        drawScene(canvases[i],1);
+        const field = document.createElement('canvas');
+        field.className='reel-signal';
+        field.setAttribute('aria-hidden','true');
+        field.width = Math.min(1280,scene.clientWidth);
+        field.height = Math.min(900,scene.clientHeight);
+        signal(field,0,getComputedStyle(scene).getPropertyValue('--tone'));
+        scene.prepend(field);
+        fields.push(field);
       }
     });
-    on(pause,'click',()=>{
-      paused=!paused;
-      this.toggleAttribute('paused',paused);
-      tilt?.kill();
-      if (paused) scenes[current].querySelector('.reel-depth').removeAttribute('style');
-      pause.setAttribute('aria-label',paused?'Play motion':'Pause motion');
-      finish();
-      controls.style.color=getComputedStyle(scenes[current]).color;
-      playback();
-    });
-    on(stage,'pointermove',e=>{
-      if (!running() || move || e.pointerType!=='mouse') return;
-      tilt=gsap.to(scenes[current].querySelector('.reel-depth'),{
-        '--ry':(e.clientX/innerWidth-.5)*18+'deg',
-        '--rx':(.5-e.clientY/innerHeight)*12+'deg',
-        overwrite:true,duration:.58,ease:'power2.out'
+
+    // Browsers without scroll timelines use the same passive, reversible fade.
+    let fadeFrame = 0;
+    if (!CSS.supports('animation-timeline:view()')) {
+      const fade = () => {
+        fadeFrame = 0;
+        for (const i of visible) {
+          const scene = scenes[i];
+          const rect = scene.getBoundingClientRect();
+          const fraction = Math.max(0,Math.min(1, -rect.top / rect.height));
+          const alpha = reduced.matches || i===scenes.length-1 ? 1 : 1-fraction*fraction;
+          for (const child of scene.children) {
+            if (!child.matches('.reel-controls')) child.style.opacity = alpha;
+          }
+        }
+      };
+      on(window,'scroll',()=>{
+        if (!fadeFrame) fadeFrame=requestAnimationFrame(fade);
       });
-    });
-    const observer = new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;
-      playback();
-    });
-    observer.observe(stage);
-    layout();
-    // Native fragment positioning runs after custom elements connect.
-    if (location.hash) {
-      if (document.readyState==='complete') hashJump();
-      else on(window,'load',hashJump);
+      on(reduced,'change',fade);
     }
+    mode();
     this.dispose=()=>{
       controller.abort();
-      observer.disconnect();
-      visible=false;
-      finish();
-      cancelAnimationFrame(raf);
-      tilt?.kill();
+      visibility.disconnect();
+      center.disconnect();
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(fadeFrame);
       art.forEach(loop=>loop.revert());
-      field.remove();
+      fields.forEach(field=>field.remove());
     };
   }
   disconnectedCallback() {
@@ -338,4 +199,4 @@ class ServiceReel extends HTMLElement {
     this.dispose=null;
   }
 }
-if (!customElements.get('service-reel')) customElements.define('service-reel', ServiceReel);
+if (!customElements.get('service-reel')) customElements.define('service-reel',ServiceReel);

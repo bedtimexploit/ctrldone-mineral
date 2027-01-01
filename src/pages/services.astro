@@ -11,7 +11,7 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
 ---
 <Base title="Services" description="Websites, AI and automation, cybersecurity, data, marketing and networks from ctrldone.">
   <h1 class="sr-only">Our services</h1>
-  <service-reel>
+  <service-reel data-scroll-native>
     <section class="reel-stage" aria-label="Services">
       {services.map((s,i) => (
         <article id={s.id} class={'scene scene-' + s.id} aria-labelledby={'heading-'+s.id}>
@@ -21,6 +21,16 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
             <p>{s.detail}</p>
             <a href={servicePath(s)}>Explore the service <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15L15 3M4 3H15V14"/></svg></span></a>
           </div>
+          {s.id === 'security' ? (
+            <div class="chess-field" aria-hidden="true">
+              <div class="chess-floor"></div>
+              {['red','blue'].map(side => (
+                <div class={'knight knight-'+side}>
+                  <img loading="lazy" src={b+'visuals/reel/knights.webp'} alt="" width="1050" height="1050"/>
+                </div>
+              ))}
+            </div>
+          ) : (
           <div class="reel-art" aria-hidden="true">
             <div class="reel-depth">
               {s.id === 'web' && <>
@@ -40,13 +50,6 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
                 <div class="reel-message ask">Is my order ready?</div>
                 <div class="reel-message reply">Ready for pickup <b>✓</b></div>
               </>}
-              {s.id === 'security' && <>
-                <div class="duel">
-                  {[0,1].map(() => <img loading="lazy" src={b+'visuals/reel/knights.webp'} alt="" width="1254" height="1254"/>)}
-                  <div class="scan"></div>
-                  <svg class="seal" viewBox="0 0 60 66"><path fill="#eefaff" d="M30 1L57 11V32Q57 51 30 65Q3 51 3 32V11Z"/><path d="M17 31L27 41L44 23" stroke="#081021" stroke-width="5" fill="none"/></svg>
-                </div>
-              </>}
               {s.id === 'data' && <canvas width="600" height="600"></canvas>}
               {s.id === 'seo' && <>
                 <div class="photos">
@@ -57,18 +60,17 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
               {s.id === 'network' && <canvas width="600" height="600"/>}
             </div>
           </div>
+          )}
+          <div class="reel-controls" role="group" aria-label={s.title + " navigation"}>
+            <button disabled={i===0} data-step="-1" aria-label="Previous service">←</button>
+            <div class="stops">
+              {services.map((s,j) => <button aria-current={i===j?"true":"false"} aria-label={s.title} aria-controls={s.id}></button>)}
+            </div>
+            <button disabled={i===services.length-1} data-step="1" aria-label="Next service">→</button>
+            <button class="reel-pause" aria-label="Pause motion"></button>
+          </div>
         </article>
       ))}
-      <div class="slice" aria-hidden="true"></div>
-      <div class="reel-controls" role="group" aria-label="Browse services">
-        <button data-step="-1" aria-label="Previous service">←</button>
-        <div class="stops">
-          {services.map(s => <button aria-label={s.title} aria-controls={s.id}></button>)}
-        </div>
-        <button data-step="1" aria-label="Next service">→</button>
-        <button class="reel-pause" aria-label="Pause motion"></button>
-        <span class="sr-only" role="status"></span>
-      </div>
     </section>
   </service-reel>
 </Base>
