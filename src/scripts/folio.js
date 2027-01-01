@@ -6,40 +6,6 @@ function ease(a,b,x){
  return t*t*(3-2*t);
 }
 
-// Parcels follow the same dispatch routes forwards and backwards with the page.
-// This canvas is purely illustrative. All quantities come from the monthly order table.
-function makeRoutes(canvas){
- const ctx=canvas.getContext('2d');
- if(!ctx)return ()=>{};
- let W=0,H=0;
- return (elapsed,progress,resize)=>{
-   if(!W||resize){
-    W=canvas.clientWidth;H=canvas.clientHeight;
-    const scale=Math.min(window.devicePixelRatio||1,1.5,1580/W);
-    canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
-    ctx.setTransform(scale,0,0,scale,0,0);
-   }
-   ctx.clearRect(0,0,W,H);
-   const width=Math.max(580,W);
-   const slope=(x,i)=>H*(.36+.11*i)+.079*H*Math.sin(x/width*6+progress*2+.41*i)-x*.16;
-   ctx.lineWidth=1.35;
-   for(let i=-2;i<=5;i++){
-     ctx.beginPath();ctx.strokeStyle='#78969a40';
-     ctx.setLineDash([4,8]);ctx.lineDashOffset=-elapsed*9;
-     for(let x=-10;x<W+20;x+=12)ctx.lineTo(x,slope(x,i));
-     ctx.stroke();ctx.setLineDash([]);
-     for(let k=0;k<4;k++){
-       const x=((k*.25+elapsed*(.016+i*.0008)+i*.175+progress*.24+2)%1)*(width+90)-45;
-       const y=slope(x,i),size=10+((k*8+11*i+60)%13);
-       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan(slope(x+1,i)-y));
-       ctx.strokeStyle='#78969a70';ctx.fillStyle='#809da2';ctx.beginPath();
-       ctx.roundRect(-size,-size*.72,size*2,size*1.44,2);ctx.fill();ctx.stroke();
-       ctx.fillStyle='#b5cbcd';ctx.fillRect(-size*.2,-size*.71,size*.4,size*1.41);
-       ctx.fillStyle='#78969a90';ctx.fillRect(size*.44,size*.26,size*.37,1.4);ctx.restore();
-     }
-   }
- };
-}
 
 export function mountWork(){
  const root=document.querySelector('#folio');
@@ -48,88 +14,16 @@ export function mountWork(){
  const controller=new AbortController();
  const on=(el,name,fn)=>el.addEventListener(name,fn,{signal:controller.signal,passive:true});
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
- const pause=$('.freeze'),studio=$('.cloth-scene'),swatches=all('.swatches button');
- const shots=all('.package-shot'),details=all('.closeup img'),zoom=$('.inspect-label');
- let current=0,manual=false,autoTime=0;
- function choose(i){
-   if(i===current)return;
-   current=i;
-   swatches.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
-   shots.forEach((el,j)=>{
-     el.classList.toggle('chosen',i===j);
-     el.setAttribute('aria-hidden',String(i!==j));
-     details[j].classList.toggle('chosen',i===j);
-   });
-   studio.style.setProperty('--dye',swatches[i].dataset.tint);
-   $('.pack-name').textContent=swatches[i].dataset.name;
- }
- swatches.forEach((el,i)=>on(el,'click',()=>{manual=true;choose(i)}));
- on(zoom,'click',()=>{
-   manual=true;
-   const open=studio.classList.toggle('comparing');
-   zoom.textContent=open?'Single view':'Compare';
-   zoom.setAttribute('aria-pressed',String(open));
- });
- on($('.pack-tools'),'focusin',()=>{manual=true});
- let touch=null;
- const stage=$('.try-on');
- on(stage,'pointerdown',e=>{if(!e.target.closest('button'))touch=[e.clientX,e.clientY]});
- on(stage,'pointercancel',()=>{touch=null});
- on(stage,'pointerup',e=>{
-   if(!touch)return;
-   const dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null;
-   if(Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)*1.4){
-     manual=true;choose((current+shots.length+(dx<0?1:-1))%shots.length);
-   }
- });
- function aim(e){
-   if(e.pointerType!=='mouse'||reduced||frozen||studio.classList.contains('comparing'))return;
-   const rect=$('.package-shot.chosen').getBoundingClientRect();
-   const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
-   const lens=$('.closeup').style;
-   if(x>.08&&x<.92&&y>.08&&y<.92){
-     lens.setProperty('--mx',(50-310*(.18+.64*x))+'%');
-     lens.setProperty('--my',(50-462*(.14+.72*y))+'%');
-   }
- }
- on(stage,'pointermove',aim);
- on(stage,'pointerleave',()=>{touch=null;$('.closeup').style.removeProperty('--mx');$('.closeup').style.removeProperty('--my')});
-
- const data=$('.chartbox').dataset,values=JSON.parse(data.values);
- const ranges=all('.ranges button'),bars=all('.bar'),amount=$('#amount'),when=$('#when');
- const months=bars.map((_,i)=>new Date(+data.year,i,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}));
- let metric=0,spot=-1,selected=false;
- function mark(i){
-   if(spot===i)return;
-   spot=i;
-   bars.forEach((el,j)=>{el.classList.toggle('spot',i===j);el.setAttribute('aria-pressed',String(i===j))});
-   amount.textContent=values[metric][i].toLocaleString('en-US');when.textContent=months[i];
- }
- function plot(k){
-   metric=k;spot=-1;const series=values[k],peak=Math.max(...series);
-   ranges.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===k)));
-   bars.forEach((el,i)=>{
-    el.style.setProperty('--h',series[i]*100/peak+'%');
-    el.setAttribute('aria-label',months[i]+', '+series[i].toLocaleString('en-US')+' '+ranges[k].textContent);
-   });mark(series.indexOf(peak));
- }
- plot(0);
- ranges.forEach((el,i)=>on(el,'click',()=>{selected=true;plot(i)}));
- bars.forEach((el,i)=>{
-   const inspect=()=>{selected=true;mark(i)};
-   on(el,'focus',inspect);on(el,'click',inspect);on(el,'pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))inspect()});
- });
+ const pause=$('.freeze');
  const chapters=all('.chapter').map(el=>({el,id:el.id,scene:el.querySelector('.work-scene'),p:0,goal:0,visible:false,elapsed:0,cache:-1}));
- const intro=$('.work-intro'),coffee=$('.coffee-scene');
- const draw=makeRoutes($('.shipments'));
+ const intro=$('.work-intro');
  let frozen=false,reduced=preference.matches,raf=0,then=0,dirty=true,resized=true,introActive=false;
  let start,idle;
  // All the chapters use a one-unit playhead. There are no visibility callbacks
  // in the timelines. The same position yields the same frame in either direction.
  const ctx=gsap.context(()=>{
    const letters=all('.cut-type i'),snaps=all('.snap');
-   start=gsap.timeline({paused:true}).from(letters,{yPercent:34,scaleY:.78,rotation:5,ease:'power4.out',duration:1.08,stagger:.036})
-    .from(snaps,{scale:.3,opacity:.35,yPercent:20,rotation:18,duration:1.02,stagger:.096,ease:'back.out(1.35)'},.08);
+   start=gsap.timeline({paused:true}).from(letters,{yPercent:34,scaleY:.78,rotation:5,ease:'power4.out',duration:1.08,stagger:.036});
    if(document.documentElement.dataset.passing)start.time(.59,true);
    idle=gsap.timeline({repeat:-1,paused:true,delay:1.5});
    idle.to(letters,{yPercent:-6,scaleY:1.045,repeat:1,yoyo:true,stagger:.053,duration:.53,ease:'sine.inOut'},1.8);
@@ -143,37 +37,9 @@ export function mountWork(){
     const tl=ch.tl=gsap.timeline({paused:true,defaults:{ease:'power2.inOut',immediateRender:false}});
     const at=s=>ch.el.querySelector(s),many=s=>[...ch.el.querySelectorAll(s)];
     tl.to({u:0},{u:1,duration:1},0);
-    tl.fromTo(at('.work-copy'),{y:ch.id==='social'?0:55},{y:-3,duration:.57},0);
+    tl.fromTo(at('.work-copy'),{y:55},{y:-3,duration:.57},0);
     tl.fromTo(at('h2'),{scale:.945,transformOrigin:'left center'},{scale:1,duration:.53},.01);
     tl.fromTo(at('.narrative'),{y:17},{y:0,duration:.45},.14);
-    if(ch.id==='social'){
-      tl.fromTo(at('.tabletop img'),{scale:1.02,rotation:0},{scale:1.1,rotation:0,duration:1,ease:'sine.inOut'},0)
-       .fromTo(at('.portrait'),{rotation:-17,xPercent:11,yPercent:11},{rotation:-7,xPercent:-6,yPercent:-3,duration:.82},.02)
-       .fromTo(at('.pastry'),{rotation:15,xPercent:-10,yPercent:9},{rotation:6,xPercent:4,yPercent:0,duration:.79},.09)
-       .fromTo(at('.coffee-seal'),{scale:.77,rotation:-52},{scale:1,rotation:31,duration:.65},.1)
-       .fromTo(many('.print img+img'),{clipPath:'inset(100% 0% 0% 0%)',scale:1.2},{clipPath:'inset(0% 0% 0% 0%)',scale:1,stagger:.082,duration:.202},.49)
-       .fromTo(many('.print img:first-child'),{scale:1.02},{scale:1.18,duration:.72},0);
-    }
-    if(ch.id==='begood'){
-      tl.fromTo(at('.seams'),{scale:1.35,yPercent:15},{scale:1,yPercent:-9,duration:1},0)
-       .fromTo(at('.product-options'),{rotation:25,scale:.71,xPercent:16,yPercent:9},{rotation:-14,scale:1.04,xPercent:0,yPercent:-1,duration:.58},0)
-       .to(at('.product-options'),{rotation:-4,scale:.95,duration:.36},.64)
-       .fromTo(at('.closeup'),{scale:.5,opacity:0,xPercent:29},{scale:1,opacity:1,xPercent:0,duration:.19},.38)
-       .to(at('.closeup'),{scale:.82,xPercent:14,opacity:0,duration:.12},.84);
-    }
-    if(ch.id==='dental'){
-      tl.fromTo(at('.evening'),{opacity:.92},{opacity:.04,duration:.96},0)
-       .fromTo(at('.moonlight'),{yPercent:110,rotation:-31},{yPercent:0,rotation:12,duration:.85},0)
-       .fromTo(at('.star-bed'),{opacity:.18,yPercent:6},{opacity:.97,yPercent:-4,duration:.8},.08)
-       .fromTo(at('.distant-town'),{y:48},{y:0,duration:.86},0)
-       .fromTo(at('.town'),{y:78},{y:0,duration:.69},.04)
-       .fromTo(many('.speech,.appointment'),{opacity:0,scale:.72,y:26},{opacity:1,scale:1,y:0,ease:'back.out(1.16)',duration:.19,stagger:.128},.128)
-       .fromTo(at('.appointment path:last-child'),{strokeDasharray:1,strokeDashoffset:1},{strokeDashoffset:0,duration:.126},.634);
-    }
-    if(ch.id==='orders'){
-      tl.fromTo(many('.bar span'),{scaleY:.04},{scaleY:1,duration:.32,stagger:.033,ease:'power3.out'},.106)
-       .fromTo(at('.plothead'),{y:17},{y:0,duration:.42},.18);
-    }
    }
  },root);
  function transport(){
@@ -215,26 +81,9 @@ export function mountWork(){
     const p=stop ? .87 : ch.p;
     const change=Math.abs(ch.cache-p)>.00001||resized;
     if(change){ch.tl.progress(p);ch.cache=p}
-    if(ch.id==='social'&&change){
-      const inset=stop?0:1-ease(.42,.77,p);
-      coffee.style.clipPath='inset(0 '+(inset*4.4)+'% 0 round '+(inset*24)+'px)';
-    }
-    if(ch.id!=='social'&&change){
+    if(change){
       const edge=stop?0:(1-ease(.06,.61,p))*(innerWidth<=780?4.6:10);
       ch.scene.style.setProperty('--edge',edge+'svh');
-    }
-    if(ch.id==='begood'&&!manual&&!stop){
-      if(p>.5&&p<.985){
-        autoTime+=dt;
-        choose(Math.floor(autoTime/4.6)%shots.length);
-        running=true;
-      }
-    }
-    if(ch.id==='orders'){
-      if(!selected)mark(Math.round(10*ease(.16,.684,p)));
-      if(!stop||change)draw(ch.elapsed,p,resized||ch.resizeCanvas);
-      ch.resizeCanvas=false;
-      if(!stop)running=true;
     }
     if(!stop&&ch.p!==ch.goal)running=true;
    }

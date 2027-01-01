@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "include": [
+    "/ctrldone-mineral/api/lead",
+    "/ctrldone-mineral/refunds",
+    "/ctrldone-mineral/refunds/",
+    "/ctrldone-mineral/refunds/index.html",
+    "/ctrldone-mineral/refunds.html",
+    "/ctrldone-mineral/security.txt",
+    "/ctrldone-mineral/.well-known/security.txt"
+  ],
+  "exclude": []
+}

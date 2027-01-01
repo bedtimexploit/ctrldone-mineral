@@ -99,6 +99,7 @@ function onPage() {
 
   const book = document.querySelector('.services-book');
   if (book) cleanups.push(initServices(book, initStudio));
+  else if (document.querySelector('.about-book')) cleanups.push(initStudio());
 
   // Synchronize the first Home story and the grid with the transparent reveal.
   let stopStudio;
@@ -110,10 +111,16 @@ document.addEventListener('astro:before-swap', e => {
   e.newDocument.documentElement.classList.add('js'); // Astro swaps the <html> attributes; keep ours
   cleanups.forEach(fn => fn()); cleanups = [];
 });
-document.addEventListener('astro:page-load', () => {
+let activePage;
+function loadPage() {
+  if (activePage === location.href) return;
+  activePage = location.href;
   try { onPage(); }
   finally { delete document.documentElement.dataset.passing; }
-});
+}
+document.addEventListener('astro:page-load', loadPage);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadPage, { once: true });
+else loadPage();
 
 // Pause the voice waveform while it is off screen.
 document.addEventListener('astro:page-load',()=>{
