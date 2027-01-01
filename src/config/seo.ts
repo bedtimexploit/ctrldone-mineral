@@ -4,7 +4,7 @@ import { sequence, stories, servicePath } from '../data/stories.js';
 import { projects } from '../data/work.js';
 
 const pages: Record<string, [string, string]> = {
-  '/':          ['Web Design & Cybersecurity Agency', 'Web design. AI automation. Marketing. Cybersecurity. A cursor presses an orange CTRL key.'],
+  '/':          ['Web Design & Cybersecurity Agency', 'A mint horse formed from digital characters beside the CTRL key logo and the words “CTRL Your Vision. We’ll Get It DONE.”'],
   '/services/': ['Web Development, Cybersecurity, SEO & AI Services', 'One order. Six services.'],
   '/work/':     ['Ecommerce, AI & Web Security Examples', 'Inside the work.'],
   '/about/':    ['About the Studio', 'Hello from Cairo.'],
@@ -46,7 +46,7 @@ export function pageMeta(path: string, title: string | undefined, description: s
   const [headline, cardText] = pages[route] ?? [title || SITE.name, pages['/'][1]];
   const fullTitle = pages[route] ? SITE.name + ' | ' + headline : headline + ' | ' + SITE.name;
   const slug = pages[route] ? route.split('/')[1] || 'home' : 'home';
-  const card = absolute(slug === 'home' ? '/social/ctrldone-ctrl-eb39fa262e.jpg' : '/social/' + slug + '.png');
+  const card = absolute(slug === 'home' ? '/social/ctrldone-ctrl-79f3d89f83.jpg' : '/social/' + slug + '.png');
   const cardType = card.endsWith('.jpg') ? 'image/jpeg' : 'image/png';
   // The home card has room for a wider selection of services.
   const shareTitle = route === '/' ? SITE.name + ' | Web Design, AI Automation, Marketing & Cybersecurity' : fullTitle;
