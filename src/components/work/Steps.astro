@@ -4,36 +4,72 @@ const steps=[['Show us the problem','Tell us where time or customers get lost.']
 <work-steps class="wrap" style="--i:0">
  <h2>From a problem to something you can use.</h2>
  <p class="lead">Four clear steps, and you see the work at each one.</p>
- <div class="track" aria-hidden="true"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></i></div>
- <ol>{steps.map(([t,d],i)=><li class:list={[{on:i===0}]}><button type="button" aria-pressed={i===0?'true':'false'}><b>{t}</b><span>{d}</span></button></li>)}</ol>
+ <div class="route" aria-hidden="true">
+  <svg class="snake" viewBox="0 0 100 100" preserveAspectRatio="none">
+   <path class="snake-line" d="M3 22 C12 22 15 22 19 55 S29 88 39 55 S49 22 59 55 S69 88 79 55 S89 22 97 22"/>
+   <path class="snake-progress" d="M3 22 C12 22 15 22 19 55 S29 88 39 55 S49 22 59 55 S69 88 79 55 S89 22 97 22"/>
+   <path class="snake-mobile" d="M50 3 C50 13 84 16 84 27 S16 39 16 50 S84 62 84 73 S50 87 50 97"/>
+   <path class="snake-mobile-progress" d="M50 3 C50 13 84 16 84 27 S16 39 16 50 S84 62 84 73 S50 87 50 97"/>
+  </svg>
+  <i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></i>
+ </div>
+ <ol>{steps.map(([t,d],i)=><li class:list={[{on:i===0}]}><div class="step-label"><b>{t}</b><span>{d}</span></div></li>)}</ol>
 </work-steps>
 <style>
  work-steps{display:block;padding-block:clamp(16px,5svh,56px) clamp(48px,9svh,100px)}
  h2{margin:0;max-width:17ch;font-size:clamp(2.2rem,5vw,4.6rem);line-height:1.08;letter-spacing:-.045em}
  .lead{margin:14px 0 clamp(36px,7svh,70px);font-size:1.15rem}
- .track{position:relative;height:2px;background:#1113141f;margin:0 12.5%}
- .track i{position:absolute;top:50%;left:calc(var(--i) * 33.333%);translate:-50% -50%;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#111314;color:#fff;box-shadow:0 10px 26px #0003;transition:left .8s cubic-bezier(.3,.9,.25,1),top .8s cubic-bezier(.3,.9,.25,1)}
- ol{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(4,1fr)}
- :global(#folio) work-steps button{display:block;width:100%;height:100%;padding:0 14px;background:none;border:0;color:inherit;font:inherit;text-align:center;cursor:pointer;opacity:.5;transition:opacity .4s}
- :global(#folio) work-steps li.on button,:global(#folio) work-steps button:focus-visible{opacity:1}
+ .route{position:relative;height:150px;margin:0 8%;pointer-events:none}
+ .snake{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+ .snake path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+ .snake-line,.snake-mobile{stroke:#93b4b3;stroke-width:2.5}
+ .snake-progress,.snake-mobile-progress{stroke:#104849;stroke-width:3;clip-path:inset(-10% calc(100% - var(--route-x,0%)) -10% -10%)}
+ .snake-mobile,.snake-mobile-progress{display:none}
+ .route i{position:absolute;z-index:1;left:var(--route-x,0px);top:var(--route-y,0px);translate:-50% -50%;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#111314;color:#fff;box-shadow:0 10px 26px #0003,0 0 0 5px #8cbdbb33;will-change:left,top;transition:box-shadow .3s,scale .3s}
+ ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr)}
+ :global(#folio) work-steps .step-label{display:block;width:100%;height:100%;padding:0 14px;color:inherit;font:inherit;text-align:center;opacity:.7;transition:opacity .24s}
+ :global(#folio) work-steps li.on .step-label{opacity:1}
  b{display:block;font-size:clamp(1.05rem,1.6vw,1.45rem);line-height:1.25;margin-bottom:6px}
  span{display:block;font-size:1rem;line-height:1.5}
- @media(max-width:780px){work-steps{display:grid;grid-template-columns:52px 1fr;column-gap:12px}h2,.lead{grid-column:1/-1}.track{width:2px;height:336px;margin:56px 25px}.track svg{rotate:90deg}.track i{left:50%;top:calc(var(--i) * 33.333%)}ol{margin:0;grid-template-columns:1fr;grid-auto-rows:112px}li{min-height:0;display:flex;align-items:center}:global(#folio) work-steps button{text-align:start;height:auto;padding:8px 0}}
- @media(prefers-reduced-motion:reduce){.track i{transition:none}}
+ @media(max-width:780px){work-steps{display:grid;grid-template-columns:52px 1fr;column-gap:18px}h2,.lead{grid-column:1/-1}.route{width:52px;height:336px;margin:56px 0;grid-column:1}.snake-line,.snake-progress{display:none}.snake-mobile,.snake-mobile-progress{display:block}.snake-mobile-progress{clip-path:inset(-10% -10% calc(100% - var(--route-y,0%)) -10%)}.route i{width:34px;height:34px}ol{margin:0;grid-column:2;grid-row:3;grid-template-columns:1fr;grid-auto-rows:112px}li{min-height:0;display:flex;align-items:center}:global(#folio) work-steps .step-label{text-align:start;height:auto;padding:8px 0}}
+ @media(prefers-reduced-motion:reduce){.route i{transition:none}}
 </style>
+
 <script>
- const el=document.querySelector('work-steps') as HTMLElement|null;
- if(el){
-  const items=[...el.querySelectorAll('li')];
-  let n=0,seen=false,used=false;
-  const go=(i:number)=>{
-   n=i;el.style.setProperty('--i',String(i));
-   items.forEach((li,j)=>{li.classList.toggle('on',i===j);li.querySelector('button')!.setAttribute('aria-pressed',String(i===j))});
-  };
-  items.forEach((li,i)=>li.addEventListener('click',()=>{used=true;go(i)}));
-  new IntersectionObserver(([e])=>seen=e.isIntersecting).observe(el);
-  setInterval(()=>{
-   if(!used&&seen&&!document.hidden&&!el.closest('.stopped')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)go((n+1)%4);
-  },2600);
+ class WorkSteps extends HTMLElement {
+  private cleanup?: () => void;
+  connectedCallback(){
+   this.cleanup?.();
+   const items=[...this.querySelectorAll('li')];
+   const route=this.querySelector<HTMLElement>('.route')!;
+   const desktop=this.querySelector<SVGPathElement>('.snake-progress')!;
+   const mobile=this.querySelector<SVGPathElement>('.snake-mobile-progress')!;
+   const small=matchMedia('(max-width:780px)');
+   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+   let frame=0;
+   const paint=()=>{
+    frame=0;
+    const path=small.matches ? mobile : desktop;
+    const box=route.getBoundingClientRect();
+    const start=Math.min(box.top+scrollY,innerHeight*.75);
+    const progress=reduce.matches?1:Math.min(1,Math.max(0,(start-box.top)/Math.max(1,start-68+box.height*.62)));
+    const point=path.getPointAtLength(progress*path.getTotalLength());
+    route.style.setProperty('--route-x',point.x+'%');
+    route.style.setProperty('--route-y',point.y+'%');
+    items.forEach((el,i)=>el.classList.toggle('on',reduce.matches || i===Math.round(progress*(items.length-1))));
+   };
+   const schedule=()=>{if(!frame)frame=requestAnimationFrame(paint)};
+   const controller=new AbortController();
+   const options={signal:controller.signal,passive:true};
+   window.addEventListener('scroll',schedule,options);
+   window.addEventListener('resize',schedule,options);
+   reduce.addEventListener('change',schedule,options);
+   const ro=new ResizeObserver(schedule);
+   ro.observe(route);
+   this.cleanup=()=>{ro.disconnect();controller.abort();cancelAnimationFrame(frame)};
+   paint();
+  }
+  disconnectedCallback(){this.cleanup?.()}
  }
+ if (!customElements.get('work-steps')) customElements.define('work-steps',WorkSteps);
 </script>

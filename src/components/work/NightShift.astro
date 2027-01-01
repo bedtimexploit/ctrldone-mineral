@@ -60,6 +60,7 @@ const steps=['Reads the message','Checks the calendar','Books the visit','Sets t
  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>
+ document.addEventListener('astro:page-load',()=>{
  const el=document.querySelector('night-shift') as HTMLElement|null;
  if(el){
   const scene=el.closest('.ai-scene')!,buttons=scene.querySelectorAll<HTMLButtonElement>('[data-time]');
@@ -83,4 +84,5 @@ const steps=['Reads the message','Checks the calendar','Books the visit','Sets t
   el.querySelector('.picked span')!.textContent='Booked';
   new IntersectionObserver(([e],o)=>{if(e.isIntersecting){run();o.disconnect()}},{threshold:.5}).observe(el);
  }
+ });
 </script>

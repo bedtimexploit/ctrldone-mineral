@@ -11,7 +11,7 @@ export const stories=[
   id:'seo',slug:'marketing',title:'Marketing & SEO',line:['We grow','brands.'],
   copy:'Bring customers to the right page and see what led to a sale.',
   headline:'From search to store.',
-  detail:'Someone searches for coffee beans nearby. We build a page around that search with the blend, price and pickup options. Tracking shows which searches and ads turn into orders.',
+  detail:'Someone searches for a software partner. We build a page around that intent with clear proof, useful content and a focused call to action. Tracking shows which searches turn into enquiries.',
   action:'Plan a campaign',
   sub:'Connect search and ads to actual orders.'
  },{

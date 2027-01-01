@@ -39,6 +39,8 @@ export function createPreview(base=findSite()) {
     try { path = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname); }
     catch { return end(400); }
     if(/[\x00-\x1f\\:]/.test(path) || path.split('/').some(p=>p.startsWith('.'))) return end(403);
+    const mount = '/ctrldone-mineral';
+    if (path === mount || path.startsWith(mount + '/')) path = path.slice(mount.length) || '/';
     let status=200;
     let target = join(root,path);
     try {
@@ -86,7 +88,7 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
     console.error(e.message);process.exitCode=1;
   });
   app.once('listening',()=>{
-    const url='http://'+host+':'+port+'/';
+    const url='http://'+host+':'+port+'/ctrldone-mineral/';
     console.log('\n  ctrldone.  '+url+'\n  Keep this window open. Press Ctrl+C to stop.\n');
     if(process.platform==='win32' && !process.argv.includes('--no-open')){
       const browser=spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{stdio:'ignore',windowsHide:true});

@@ -20,7 +20,10 @@ async function walk(folder) {
     if (!textExtensions.has(extname(entry.name))) continue;
 
     let text = await readFile(path, 'utf8');
-    text = text.replace(/(["'`])\/(?!\/)([^"'`]*)\1/g, (_match, quote, route) => `${quote}${prefixRoute(route)}${quote}`);
+    if (path.endsWith('.html')) {
+      text = text.replace(/(<meta property="og:url" content="|<meta (?:property="og:image"|name="twitter:image") content=")https:\/\/ctrldone\.net\//g, '$1https://bedtimexploit.github.io/ctrldone-mineral/');
+    }
+    if (!path.endsWith('.css')) text = text.replace(/(["'`])\/(?!\/)([^"'`]*)\1/g, (_match, quote, route) => `${quote}${prefixRoute(route)}${quote}`);
     text = text.replace(/url\(\s*\/(?!\/)([^)\s]+)\)/g, (_match, route) => `url(${prefixRoute(route)})`);
     await writeFile(path, text);
   }

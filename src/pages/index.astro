@@ -1,19 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProcessFilm from '../components/ProcessFilm.astro';
+import Gallop from '../components/Gallop.astro';
 import HomeStory from '../components/HomeStory.astro';
-import HeroGlass from '../components/HeroGlass.astro';
-import Arrow from '../components/Arrow.astro';
+import WhatWeDo from '../components/WhatWeDo.astro';
+import ProcessFilm from '../components/ProcessFilm.astro';
 import Cta from '../components/Cta.astro';
-import {projects} from '../data/work.js';
-import Emblem from '../components/Emblem.astro';
-import {stories,servicePath} from '../data/stories.js';
 ---
-<Base opening description="ctrldone (ControlDone) designs websites, builds AI tools and protects customer data. We help you turn searches into sales and automate bookings.">
-<div class="studio-home" data-studio>
- <HeroGlass/>
- <HomeStory panels={false}/>
-</div>
-<ProcessFilm/>
-<Cta/>
+<Base description="ctrldone (ControlDone) designs websites, builds AI tools and protects customer data. We help you turn searches into sales and automate bookings.">
+  <Fragment slot="home-head">
+    <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/_astro/gallop-v2.css" />
+  </Fragment>
+  <div class="studio-home" data-studio>
+    <Gallop />
+    <HomeStory />
+  </div>
+  <WhatWeDo />
+  <ProcessFilm />
+  <Cta />
 </Base>

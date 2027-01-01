@@ -43,17 +43,16 @@ function serviceNode(s: typeof stories[number], detailed: boolean) {
 export function pageMeta(path: string, title: string | undefined, description: string, noindex: boolean) {
   const route = path.replace(/index\.html$/, '').replace(/\/?$/, '/');
   const canonical = absolute(route);
-  const [headline, cardText] = pages[route] ?? [title || SITE.name, pages['/'][1]];
+  const [headline] = pages[route] ?? [title || SITE.name, pages['/'][1]];
   const fullTitle = pages[route] ? SITE.name + ' | ' + headline : headline + ' | ' + SITE.name;
-  const slug = pages[route] ? route.split('/')[1] || 'home' : 'home';
-  const card = absolute(slug === 'home' ? '/social/ctrldone-ctrl-79f3d89f83.jpg' : '/social/' + slug + '.png');
-  const cardType = card.endsWith('.jpg') ? 'image/jpeg' : 'image/png';
+  const card = absolute('/social/ctrldone-ctrl-79f3d89f83.jpg');
+  const cardType = 'image/jpeg';
   // The home card has room for a wider selection of services.
   const shareTitle = route === '/' ? SITE.name + ' | Web Design, AI Automation, Marketing & Cybersecurity' : fullTitle;
   const shareDescription = route === '/'
     ? 'ctrldone builds websites, automates bookings and protects customer data. We run ad campaigns, build analytics dashboards and connect branches to the cloud.'
     : description;
-  const cardAlt = SITE.name + ' — ' + cardText;
+  const cardAlt = SITE.name + ' — ' + pages['/'][1];
   if (noindex) return { fullTitle, canonical, card, cardType, cardAlt, shareTitle, shareDescription, graph: null };
 
   const service = stories.find(s => servicePath(s) === route);

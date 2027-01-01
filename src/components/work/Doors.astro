@@ -1,19 +1,18 @@
 ---
 const { projects } = Astro.props;
 const [c,w,a,d,s]=projects;
-const b=import.meta.env.BASE_URL;
 const doors=[
- [w,'web',b+'cases/focus-garnet.webp'],
- [a,'ai',null],
- [d,'data',null],
- [c,'café',b+'cases/coffee-croissant.jpg'],
- [s,'sec',b+'visuals/security/knights.png'],
+ [w,'web','https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1800&q=85'],
+ [a,'ai','https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1800&q=85'],
+ [d,'data','https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1800&q=85'],
+ [c,'seo','https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1800&q=85'],
+ [s,'sec','https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1800&q=85'],
 ];
 ---
-<header class="work-intro doors wrap">
+<header class="work-intro doors">
  <div class="stage">
   <div class="backs" aria-hidden="true">
-   {doors.map(([p,k,img],i)=><div class:list={['back',k==='café'?'cafe':k,{on:i===0}]}>{img&&<img src={img} alt="" />}</div>)}
+   {doors.map(([p,k,img],i)=><div class:list={['back',k,{on:i===0}]}>{img&&<img src={img} alt="" />}</div>)}
   </div>
   <div class="top">
    <h1 aria-label="Inside the work."><span aria-hidden="true" class="cut-type">{[...'Inside the work.'].map(l=><i>{l===' '?'\u00a0':l}</i>)}</span></h1>
@@ -28,16 +27,18 @@ const doors=[
  </div>
 </header>
 <style>
- :global(#folio) .work-intro.doors{display:block;height:calc(100svh - 88px);min-height:600px;margin-block:0;padding-block:0 16px;box-sizing:border-box;text-align:start}
- .stage{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:clamp(20px,4vw,56px);box-sizing:border-box;border-radius:28px;overflow:hidden;background:#08080a;color:#f4efe8}
+ :global(#folio) .work-intro.doors{display:block;height:calc(100svh - 88px);min-height:600px;margin-block:0;padding-block:0;box-sizing:border-box;text-align:start}
+ .stage{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:clamp(20px,4vw,56px);box-sizing:border-box;border-radius:0;overflow:hidden;background:#08080a;color:#f4efe8}
  .backs,.back,.back img{position:absolute;inset:0;width:100%;height:100%}
- .back{opacity:0;filter:blur(30px);transform:scale(1.12);transition:opacity .7s,filter .9s,transform 1.4s cubic-bezier(.22,.8,.24,1)}
+ .back{opacity:0;filter:blur(30px);transform:scale(1.12) rotate(-2deg);transition:opacity .85s,filter 1.2s,transform 1.8s cubic-bezier(.22,.8,.24,1)}
  .back.on{opacity:1;filter:none;transform:none}
+ .back img{transition:transform 1.8s cubic-bezier(.2,.7,.2,1),filter 1.4s}
+ .back.on img{transform:scale(1.035) translate3d(0,-.5%,0);filter:saturate(1.08)}
  .back img{object-fit:cover}
- .web{background:#3d0f19}.web img{object-fit:contain;object-position:80% 50%;padding:4% 0;box-sizing:border-box}
+ .web{background:#081e23}.web img{object-fit:cover;object-position:60% 50%}
  .ai{background:radial-gradient(circle at 75% 45%,#6d4cf0,#120c33 60%)}
  .data{background:repeating-linear-gradient(90deg,#6fe3cf22 0 3px,transparent 3px 34px),radial-gradient(circle at 80% 90%,#c97a1f,#05201c 55%)}
- .backs::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#08080af0,#08080a99 45%,transparent 80%)}
+ .backs::after{content:'';position:absolute;inset:-8%;pointer-events:none;background:radial-gradient(ellipse at 52% 105%,#08080a00 0 16%,#08080a66 52%,#08080ad9 86%),linear-gradient(90deg,#08080af2,#08080a9e 46%,transparent 84%);backdrop-filter:blur(0)}
  .top,nav,.work-note{position:relative}
  .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
  :global(#folio) .doors h1{margin:0;font-size:clamp(1.3rem,2.2vw,2rem);font-weight:500;letter-spacing:0}
@@ -50,7 +51,22 @@ const doors=[
  @media(prefers-reduced-motion:reduce){.back,.row{transition:none!important;filter:none}}
 </style>
 <script>
+ function mountDoors(){
+ if (!document.querySelector('.doors')) return;
  const rows=[...document.querySelectorAll('.doors .row')],backs=[...document.querySelectorAll('.doors .back')];
  const show=(i:number)=>backs.forEach((b,j)=>b.classList.toggle('on',i===j));
- rows.forEach((r,i)=>['pointerenter','focus'].forEach(e=>r.addEventListener(e,()=>show(i))));
+  let active=0,target=0,raf=0;
+  const step=()=>{raf=0;active+=(target-active)*.13;if(Math.abs(target-active)>.002){show(Math.round(active));raf=requestAnimationFrame(step)}else{active=target;show(Math.round(active))}};
+  rows.forEach((r,i)=>['pointerenter','focus'].forEach(e=>r.addEventListener(e,()=>{target=i;if(!raf)raf=requestAnimationFrame(step)})));
+  const stage=document.querySelector('.doors .stage') as HTMLElement|null;
+  stage?.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stage.style.setProperty('--tilt-x',`${-y*2.4}deg`);stage.style.setProperty('--tilt-y',`${x*3.2}deg`)});
+  stage?.addEventListener('pointerleave',()=>{stage.style.setProperty('--tilt-x','0deg');stage.style.setProperty('--tilt-y','0deg')});
+  const sync=()=>{const y=window.scrollY+innerHeight*.52;const index=rows.reduce((best,row,i)=>{const href=row.getAttribute('href');const target=document.querySelector(href||`#${row.getAttribute('aria-controls')}`);return target&&target.getBoundingClientRect().top+scrollY<y?i:best},0);if(index!==target){target=index;if(!raf)raf=requestAnimationFrame(step)}};
+  window.addEventListener('scroll',sync,{passive:true});
+  document.addEventListener('astro:before-swap',()=>{
+    window.removeEventListener('scroll',sync);
+    cancelAnimationFrame(raf);
+  },{once:true});
+ }
+ document.addEventListener('astro:page-load',mountDoors);
 </script>

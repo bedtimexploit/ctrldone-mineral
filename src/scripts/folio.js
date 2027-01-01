@@ -1,12 +1,6 @@
 import gsap from '../vendor/gsap/index.js';
 
 const clamp=x=>Math.min(1,Math.max(0,x));
-function ease(a,b,x){
- const t=clamp((x-a)/(b-a));
- return t*t*(3-2*t);
-}
-
-
 export function mountWork(){
  const root=document.querySelector('#folio');
  if(!root)return ()=>{};
@@ -22,17 +16,11 @@ export function mountWork(){
  // All the chapters use a one-unit playhead. There are no visibility callbacks
  // in the timelines. The same position yields the same frame in either direction.
  const ctx=gsap.context(()=>{
-   const letters=all('.cut-type i'),snaps=all('.snap');
+   const letters=all('.cut-type i');
    start=gsap.timeline({paused:true}).from(letters,{yPercent:34,scaleY:.78,rotation:5,ease:'power4.out',duration:1.08,stagger:.036});
    if(document.documentElement.dataset.passing)start.time(.59,true);
    idle=gsap.timeline({repeat:-1,paused:true,delay:1.5});
    idle.to(letters,{yPercent:-6,scaleY:1.045,repeat:1,yoyo:true,stagger:.053,duration:.53,ease:'sine.inOut'},1.8);
-   snaps.forEach((el,i)=>{
-    const r=[-14,14,-3];
-
-    idle.to(el,{yPercent:i===2?-8:3,rotation:r[i]*1.6,duration:2.9,ease:'sine.inOut'},0)
-     .to(el,{yPercent:0,rotation:r[i],duration:2.9,ease:'sine.inOut'},2.9);
-   });
    for(const ch of chapters){
     const tl=ch.tl=gsap.timeline({paused:true,defaults:{ease:'power2.inOut',immediateRender:false}});
     const at=s=>ch.el.querySelector(s),many=s=>[...ch.el.querySelectorAll(s)];
@@ -59,12 +47,12 @@ export function mountWork(){
     const rect=ch.el.getBoundingClientRect(),vis=!ch.el.hidden&&rect.bottom>0&&rect.top<vh;
     const arriving=!ch.visible&&vis;
     ch.visible=vis;
+    ch.el.classList.toggle('in-frame',vis);
     // Short screens still get the whole story before the tall panel scrolls away.
     ch.goal=clamp((vh*.97-rect.top)/(vh*1.23));
     if(arriving||!vis)ch.p=ch.goal;
 
    }
-   for(const ch of chapters)ch.el.classList.toggle('in-frame',ch.visible);
    dirty=false;
  }
  function tick(now){
@@ -81,10 +69,6 @@ export function mountWork(){
     const p=stop ? .87 : ch.p;
     const change=Math.abs(ch.cache-p)>.00001||resized;
     if(change){ch.tl.progress(p);ch.cache=p}
-    if(change){
-      const edge=stop?0:(1-ease(.06,.61,p))*(innerWidth<=780?4.6:10);
-      ch.scene.style.setProperty('--edge',edge+'svh');
-    }
     if(!stop&&ch.p!==ch.goal)running=true;
    }
    resized=false;

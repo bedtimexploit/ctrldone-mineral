@@ -6,32 +6,24 @@ function makeTimeline(scene) {
   const loop = gsap.timeline({paused:true, defaults:{ease:'power2.inOut'}});
   switch (scene.dataset.service) {
     case 'web': {
-      const [bottles] = q('.bottles');
-      const products = q('.bottles img');
-      const swatches = q('.swatch i');
+      const cards = q('.web-card');
       const cursor = q('.shop-cursor');
-      const [buy,added] = q('.basket span');
-      products.forEach((item,i) => {
-        const at = i*4, next = i+1;
-        loop.to(cursor,{x:'-62%', y:'-145%', duration:.76},at+.2)
-          .to(q('.basket'),{scale:.91,duration:.12,yoyo:true,repeat:1},at+.94)
-          .to(buy,{y:-8,opacity:0,duration:.2},at+1)
-          .fromTo(added,{opacity:0,y:8},{opacity:1,y:0,duration:.25,immediateRender:false},at+1.15)
-          .to(cursor,{x:0,y:0,duration:.6},at+1.6)
-          .to(added,{opacity:0,duration:.2},at+2.55)
-          .to(buy,{opacity:1,y:0,duration:.25},at+2.74)
-          .to(bottles,{yPercent:-4,rotation:5,duration:2.58},at);
-        if (next === products.length) return;
-        // One crisp silhouette even when scrolling stops halfway through a color change.
-        loop.to(bottles,{yPercent:0,rotation:0,duration:1.15},at+2.65)
-          .fromTo(item,{clipPath:'inset(0% 0% 0% 0%)'},
-            {clipPath:'inset(0% 100% 0% 0%)',duration:.94,immediateRender:false},at+2.71)
-          .fromTo(products[next],{clipPath:'inset(0% 0% 0% 100%)'},
-            {clipPath:'inset(0% 0% 0% 0%)',duration:.94,immediateRender:false},at+2.71)
-          .set(swatches,{outline:'none'},at+3.18)
-          .set(swatches[next],{outline:'.3cqw solid currentColor'},at+3.18)
-          .to(q('.blend-orbit'),{backgroundColor:['#b1cee1','#bfbfc2'][i], duration:.72},at+2.86);
-      });
+      const deploy = q('.deploy-pill');
+      const [ready,live] = q('.deploy-pill span');
+      if(cards.length){
+        loop.fromTo(cards[0],{y:24,rotate:-7,opacity:.55},{y:0,rotate:-4,opacity:1,duration:1.1},0)
+          .fromTo(cards[1],{y:42,rotate:8,opacity:.35},{y:0,rotate:3,opacity:1,duration:1.2},.35)
+          .to(cards[0],{y:-10,rotate:-2,duration:2.4,ease:'sine.inOut'},1.2)
+          .to(cards[1],{y:-22,rotate:1,duration:2.4,ease:'sine.inOut'},1.2);
+      }
+      if(cursor.length) loop.to(cursor,{x:'-62%',y:'-145%',duration:.76},.8).to(cursor,{x:0,y:0,duration:.6},2.1);
+      if(deploy.length){
+        loop.to(deploy,{scale:.93,duration:.14,yoyo:true,repeat:1},1.55)
+          .to(ready,{y:-8,opacity:0,duration:.2},1.7)
+          .fromTo(live,{opacity:0,y:8},{opacity:1,y:0,duration:.25,immediateRender:false},1.85)
+          .to(ready,{opacity:1,y:0,duration:.25},3.2)
+          .to(live,{opacity:0,duration:.2},3.2);
+      }
       break;
     }
     case 'ai':
@@ -44,7 +36,7 @@ function makeTimeline(scene) {
         .to(q('.knight-blue'),{xPercent:-3,scale:1.035,duration:3.8,yoyo:true,repeat:1},0);
       break;
     case 'seo': {
-      const photos = q('img').reverse();
+      const photos = q('.photos img').reverse();
       const places = [
         {rotation:-4,xPercent:0,yPercent:0,scale:1,zIndex:3},
         {rotation:12,xPercent:13,yPercent:0,scale:.98,zIndex:2},
@@ -102,7 +94,6 @@ class ServiceReel extends HTMLElement {
     const entries = scenes.map(()=>0);
     function ease(from,to) {
       if (Math.abs(to-from)<.002) return to;
-      schedule();
       return from+(to-from)*.12;
     }
     function render() {
@@ -113,13 +104,14 @@ class ServiceReel extends HTMLElement {
       const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const bottom = innerHeight;
       const inset = top + parseFloat(getComputedStyle(anchors[0]).scrollMarginTop);
+      let animating=false;
       for (const [i,start] of starts.entries()) {
         // Tall cards scroll to their bottom edge before pinning.
         const pin = Math.min(inset, bottom - heights[i]);
         const scene = scenes[i];
         scene.style.setProperty('--pin',pin+'px');
-        if (i) scene.style.setProperty('--distance',Math.max(0,Math.min(36,start))+'px');
         entries[i] = still ? 1 : ease(entries[i], Math.max(0,Math.min(1,1.25-start/bottom)));
+        if(!still&&Math.abs(entries[i]-Math.max(0,Math.min(1,1.25-start/bottom)))>.002)animating=true;
         scene.style.setProperty('--enter',entries[i].toFixed(3));
         if (start >= bottom || starts[i+1] <= 0 || !heights[i]) continue;
         const phase = still ? 0 : Math.max(-1,Math.min(1,(inset-start)/heights[i]));
@@ -132,16 +124,26 @@ class ServiceReel extends HTMLElement {
           }
         }
       }
+      if(animating)schedule();
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(render);
     }
     on(window,'scroll',schedule);
+    on(window,'wheel',schedule);
     on(window,'resize',schedule);
     on(window,'pageshow',schedule);
     on(document,'visibilitychange',schedule);
     const layout = new ResizeObserver(schedule);
     scenes.forEach(scene=>layout.observe(scene));
+    scenes.forEach(scene=>scene.addEventListener('pointermove',e=>{
+      const r=scene.getBoundingClientRect();
+      scene.style.setProperty('--rx',`${((e.clientY-r.top)/r.height-.5)*-4}deg`);
+      scene.style.setProperty('--ry',`${((e.clientX-r.left)/r.width-.5)*5}deg`);
+    },{signal:controller.signal}));
+    scenes.forEach(scene=>scene.addEventListener('pointerleave',()=>{
+      scene.style.setProperty('--rx','0deg');scene.style.setProperty('--ry','0deg');
+    },{signal:controller.signal}));
 
     const mode = () => {
       this.toggleAttribute('playing',!reduced.matches);

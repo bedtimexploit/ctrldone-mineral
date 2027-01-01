@@ -35,7 +35,7 @@ const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim();
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
-  <meta name="theme-color" content="#f7f7f4" />
+  <meta name="theme-color" content={Astro.slots.has("home-head") ? "#060809" : "#f7f7f4"} />
   <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
   {!noindex && <link rel="canonical" href={canonical} />}
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
@@ -92,6 +92,7 @@ const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim();
   </script>}
   {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />}
   <ClientRouter fallback="swap" />
+  <slot name="home-head" />
 </head>
 <body class:list={[{portfolio:title==="Work"}]}>
   {opening && <Opening />}

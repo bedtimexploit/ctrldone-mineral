@@ -66,7 +66,7 @@ const robots = text('/robots.txt');
 assert(robots.includes('Sitemap: ' + origin + '/sitemap.xml'));
 assert(!/^Disallow:\s*\/\s*$/m.test(robots));
 assert.match(text('/404.html'), /name="robots" content="noindex/);
-assert.match(text('/home/'), /content="0; url=\/"/);
+assert.match(text('/home/'), /content="0; url=\/ctrldone-mineral\/"/);
 assert(!existsSync('dist/admin'));assert(!pages.includes(origin+'/admin/')&&!existsSync('dist/motion-lab'));
 const manifest=JSON.parse(text('/site.webmanifest'));
 assert.equal(manifest.name,brand);

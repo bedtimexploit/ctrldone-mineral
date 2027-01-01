@@ -6,8 +6,19 @@ import '../styles/service-reel.css';
 const order = ['web','ai','security','data','seo','network'];
 const services = order.map(id => stories.find(s => s.id === id)!);
 const b = import.meta.env.BASE_URL;
-const blends = ['garnet','midnight','onyx'];
-const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
+const photos = [
+  'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85',
+  'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85',
+  'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?auto=format&fit=crop&w=1200&q=85'
+];
+const servicePhotos = {
+  web:'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=85',
+  ai:'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=85',
+  security:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1600&q=85',
+  data:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=85',
+  seo:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=85',
+  network:'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=85'
+};
 ---
 <Base title="Services" description="Websites, AI and automation, cybersecurity, data, marketing and networks from ctrldone.">
   <h1 class="sr-only">Our services</h1>
@@ -16,6 +27,7 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
       {services.map((s,i) => (
         <div class="reel-anchor" id={s.id} aria-hidden="true"></div>
         <article data-service={s.id} class={'scene scene-' + s.id} aria-labelledby={'heading-'+s.id}>
+          <img class="service-photo" src={servicePhotos[s.id]} alt="" loading={i < 2 ? 'eager' : 'lazy'} />
           <div class="reel-copy">
             <small><b>0{i+1}</b> / 06</small>
             <h2 id={'heading-'+s.id}>{s.title.split(' ').map(word => <span>{word} </span>)}</h2>
@@ -35,14 +47,15 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
           <div class="reel-art" aria-hidden="true">
             <div class="reel-depth">
               {s.id === 'web' && <>
-                <div class="blend-orbit"></div>
-                <div class="bottles">
-                  {blends.map((name,n) => <img src={b+'cases/focus-'+name+'.webp'} alt="" fetchpriority={n?'low':'high'} width="572" height="852" />)}
+                <div class="web-orbit"></div>
+                <div class="web-stack">
+                  <div class="web-card web-code"><small>app.tsx</small><b><em>const</em> launch = <strong>async</strong> () =&gt; {`{`}</b><b><em>await</em> deploy({`{`} responsive: <strong>true</strong> {`}`})</b><b><em>return</em> &lt;Storefront /&gt;</b><i></i></div>
+                  <div class="web-card web-preview"><div class="web-top"><b>ctrl<span>done</span></b><em>● Live</em></div><strong>One clear flow<br/>from idea to live.</strong><small>Responsive software, ready to ship.</small><span>Open workspace ↗</span></div>
                 </div>
-                <div class="swatch">{blends.map(() => <i></i>)}</div>
-                <div class="basket">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16l1 14H3ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
-                  <span>Add to bag</span><span>Added ✓</span>
+                <div class="swatch">{[0,1,2].map(() => <i></i>)}</div>
+                <div class="basket deploy-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
+                  <span>Deploy preview</span><span>Live ✓</span>
                 </div>
                 <svg class="shop-cursor" viewBox="0 0 32 36"><path d="M2 2L28 21L16 22L10 33Z" fill="#151515" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
               </>}
@@ -54,9 +67,9 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
               {s.id === 'data' && <canvas width="600" height="600"></canvas>}
               {s.id === 'seo' && <>
                 <div class="photos">
-                  {photos.map(photo => <img loading="lazy" src={b+'visuals/reel/'+photo+'.webp'} alt=""/>)}
+                  {photos.map(photo => <img loading="lazy" src={photo} alt="SEO analytics and search performance"/>)}
                 </div>
-                <div class="reel-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>Coffee near me</span></div>
+                <div class="reel-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>web development agency</span></div>
               </>}
               {s.id === 'network' && <canvas width="600" height="600"/>}
             </div>

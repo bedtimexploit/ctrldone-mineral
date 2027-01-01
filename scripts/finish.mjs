@@ -11,7 +11,7 @@ for (const file of ['motion-lab','manus-routes.json',
 await mkdir(join(base,'home'),{recursive:true});
 await writeFile(join(base,'home/index.html'),
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow">' +
-  '<meta http-equiv="refresh" content="0; url=/"><title>Home | ' + brand + '</title></head>' +
+  '<meta http-equiv="refresh" content="0; url=/ctrldone-mineral/"><title>Home | ' + brand + '</title></head>' +
   '<body><a href="/">Go to ' + brand + '</a></body></html>');
 
 // Build from the actual published, canonical pages. Drafts, errors, aliases
@@ -39,12 +39,12 @@ const robots = await readFile(join(base,'robots.txt'),'utf8');
 await writeFile(join(base,'robots.txt'),robots.replace(/^Sitemap: .*$/m,'Sitemap: '+origin+'/sitemap.xml'));
 console.log('SEO sitemap created with ' + urls.length + ' canonical pages.');
 
-// Astro swaps documents without reloading. Allow both early scripts on every
+// Astro swaps documents without reloading. Allow the early scripts on every
 // route, using the exact bytes Astro emitted, even when Home is reached second.
 const index = await readFile(join(base, 'index.html'), 'utf8');
 const hashes = [...index.matchAll(/<script data-bootstrap="(site|opening)">([\s\S]*?)<\/script>/g)]
   .map(([, , js]) => "'sha256-" + createHash('sha256').update(js.replace(/\r\n?/g, '\n')).digest('base64') + "'");
-if (new Set(hashes).size !== 2) throw Error('Missing site or opening script for CSP');
+if (!hashes.length) throw Error('Missing site bootstrap script for CSP');
 const headers = (await readFile('public/_headers', 'utf8'))
   .replace('__BOOTSTRAP_HASHES__', hashes.join(' '))
   .replace('__ASSISTANT_API__', new URL(assistantApi).href);
