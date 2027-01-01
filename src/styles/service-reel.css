@@ -62,7 +62,7 @@ service-reel :focus-visible {outline-color:currentColor}
 .reel-controls {display:none}
 [playing] .reel-controls {
   display:flex;gap:6px;align-items:center;position:absolute;
-  width:max-content;left:var(--gutter);bottom:20px;z-index:1;
+  width:max-content;left:calc(var(--gutter) - var(--space));bottom:20px;z-index:1;
   padding:4px 8px;border:1px solid #ffffff35;border-radius:40px;
   background:#11141af2;color:white;box-shadow:0 4px 24px #0002;
 }
@@ -161,27 +161,25 @@ service-reel .scene-ai {background:linear-gradient(0deg,#06051d 30%,#061434)}
   }
 }
 
-/* Scroll-linked fade. The next article rises in native document flow, so
-   reversing or stopping midway never starts a timed scene change. */
-.scene-web {--next:#061434}
-.scene-ai {--next:#080912}
-.scene-security {--next:#083b3d}
-.scene-data {--next:#291912}
-.scene-seo {--next:#d4ebeb}
-.scene:not(:last-of-type)::after {
-  content:'';position:absolute;inset:auto 0 0;height:10svh;pointer-events:none;
-  background:linear-gradient(transparent,var(--next));z-index:2;
+service-reel .reel-stage {
+  --space:clamp(12px,2vw,32px);
+  display:grid;
+  gap:var(--space);
+  padding:var(--space);
+  background:#eae8e3;
 }
-service-reel .scene {padding-bottom:max(11svh,86px)}
-.scene:has(:focus-visible)::after {display:none}
-.scene .reel-copy:focus-within {opacity:1!important;translate:none!important}
-.scene:not(:last-of-type) > :is(.reel-art,.reel-copy,.chess-field) {
-  opacity:var(--fade,1);
-  translate:0 var(--lift,0);
+service-reel .scene {
+  min-width:0;
+  min-height:calc(var(--screen) - 2 * var(--space));
+  padding-inline:calc(var(--gutter) - var(--space));
+  padding-bottom:max(11svh,86px);
+  border-radius:clamp(20px,2.4vw,40px);
+  box-shadow:0 4px 14px #2018100a,0 0 0 1px #20181012;
+  scroll-margin-top:var(--space);
 }
-.scene:not(:last-of-type)::after {
-  transform-origin:bottom;
-  transform:scaleY(var(--mist,.15));
+@media(max-width:480px) {
+  [playing] .reel-controls {left:50%;translate:-50% 0;gap:3px}
+  .stops button {width:18px}
 }
 
 /* Security occupies a single full-bleed chessboard, with the two pieces

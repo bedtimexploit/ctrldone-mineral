@@ -68,7 +68,6 @@ function makeTimeline(scene) {
 
 // Each scene has a still frame at its reading position. Scrub either way
 // from that frame, without starting a clock or changing the scroll offset.
-const clamp = n => Math.max(0,Math.min(1,n));
 const cue = {
   web: phase => Math.max(0,phase)*10,
   ai: phase => 2.25+phase*2.1,
@@ -86,7 +85,6 @@ class ServiceReel extends HTMLElement {
     const pauses = [...this.querySelectorAll('.reel-pause')];
     const canvases = scenes.map(scene => scene.querySelector('canvas'));
     const art = scenes.map(makeTimeline);
-    const layers = scenes.map(scene => scene.querySelector('.bottles, .photos, .reel-depth canvas, .chess-field'));
     const fields = canvases.map((canvas,i) => {
       if (!canvas) return null;
       const scene = scenes[i];
@@ -99,20 +97,11 @@ class ServiceReel extends HTMLElement {
       scene.prepend(field);
       return field;
     });
-    let paused = false, frame = 0, previousY = scrollY;
+    let paused = false, frame = 0;
     const painted = [];
-    const blurred = new Set();
-    function sharpen() {
-      for (const layer of blurred) layer.style.removeProperty('filter');
-      blurred.clear();
-    }
     function render() {
       frame = 0;
-      const y = scrollY;
-      const distance = Math.abs(y-previousY);
-      previousY = y;
       const still = paused || reduced.matches || document.hidden;
-      sharpen();
       const rects = scenes.map(scene => scene.getBoundingClientRect());
       const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const bottom = innerHeight;
@@ -127,36 +116,17 @@ class ServiceReel extends HTMLElement {
             drawScene(canvases[i],2.4+phase*2.4);
             fields[i].style.transform = `translate3d(${phase*3}%,${phase*4}%,0) scale(1.12)`;
           }
-          if (i < scenes.length-1) {
-            const exit = clamp((phase-.08)/.78);
-            scene.style.setProperty('--fade',1-Math.pow(exit,1.65));
-            scene.style.setProperty('--lift',21*exit+'svh');
-            scene.style.setProperty('--mist',.15+2.5*clamp(phase/.8));
-          }
-        }
-        // Apply blur only to artwork on frames with real viewport movement.
-        if (!still && distance > 3 && distance < bottom*.6 && layers[i]) {
-          const radius = Math.min(1.6,(distance-3)*.045);
-          layers[i].style.filter = `var(--shadow, ) blur(${radius.toFixed(2)}px)`;
-          blurred.add(layers[i]);
         }
       }
-      // Check the next frame once. A stationary viewport is always sharp.
-      if (blurred.size) frame = requestAnimationFrame(render);
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(render);
     }
-    function refresh() {
-      previousY = scrollY;
-      sharpen();
-      schedule();
-    }
     on(window,'scroll',schedule);
-    on(window,'resize',refresh);
-    on(window,'pageshow',refresh);
-    on(document,'visibilitychange',refresh);
-    const layout = new ResizeObserver(refresh);
+    on(window,'resize',schedule);
+    on(window,'pageshow',schedule);
+    on(document,'visibilitychange',schedule);
+    const layout = new ResizeObserver(schedule);
     scenes.forEach(scene=>layout.observe(scene));
 
     // Only explicit navigation controls move the viewport. The browser
@@ -184,12 +154,12 @@ class ServiceReel extends HTMLElement {
         for (const button of pauses) {
           button.setAttribute('aria-label',paused?'Play motion':'Pause motion');
         }
-        refresh();
+        schedule();
       });
     });
     const mode = () => {
       this.toggleAttribute('playing',!reduced.matches);
-      refresh();
+      schedule();
     };
     on(reduced,'change',mode);
     mode();
@@ -197,12 +167,8 @@ class ServiceReel extends HTMLElement {
       controller.abort();
       layout.disconnect();
       cancelAnimationFrame(frame);
-      sharpen();
       art.forEach(loop=>loop.revert());
       fields.forEach(field=>field?.remove());
-      for (const scene of scenes) {
-        for (const prop of ['--fade','--lift','--mist']) scene.style.removeProperty(prop);
-      }
       this.removeAttribute('paused');
       pauses.forEach(button=>button.setAttribute('aria-label','Pause motion'));
     };
