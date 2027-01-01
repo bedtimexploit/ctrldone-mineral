@@ -99,7 +99,6 @@ class ServiceReel extends HTMLElement {
     });
     let frame = 0;
     const painted = [];
-    const covers = scenes.map(()=>0);
     const entries = scenes.map(()=>0);
     function ease(from,to) {
       if (Math.abs(to-from)<.002) return to;
@@ -117,15 +116,12 @@ class ServiceReel extends HTMLElement {
       for (const [i,start] of starts.entries()) {
         // Tall cards scroll to their bottom edge before pinning.
         const pin = Math.min(inset, bottom - heights[i]);
-        const next = starts[i+1] ?? Infinity;
-        const cover = still ? 0 : Math.max(0, Math.min(1,(bottom-next)/(bottom-inset)));
         const scene = scenes[i];
         scene.style.setProperty('--pin',pin+'px');
-        covers[i] = still ? 0 : ease(covers[i],cover);
+        if (i) scene.style.setProperty('--distance',Math.max(0,Math.min(36,start))+'px');
         entries[i] = still ? 1 : ease(entries[i], Math.max(0,Math.min(1,1.25-start/bottom)));
-        scene.style.setProperty('--cover',covers[i].toFixed(3));
         scene.style.setProperty('--enter',entries[i].toFixed(3));
-        if (start >= bottom || !heights[i]) continue;
+        if (start >= bottom || starts[i+1] <= 0 || !heights[i]) continue;
         const phase = still ? 0 : Math.max(-1,Math.min(1,(inset-start)/heights[i]));
         if (painted[i] !== phase) {
           painted[i] = phase;

@@ -1,6 +1,6 @@
 @font-face{font-family:ReelGeist;src:url('/fonts/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
 body:has(service-reel) { --sans:ReelGeist,system-ui,sans-serif; font-family:var(--sans) }
-html:has(service-reel) {scroll-padding-top:0;scroll-behavior:auto}
+html:has(service-reel) {scrollbar-gutter:auto;scroll-padding-top:0;scroll-behavior:auto}
 
 service-reel {
   --screen:100svh;
@@ -18,6 +18,7 @@ service-reel {
 .scene-network { --surface:#d4ebeb; --ink-color:#082a35; --tone:#006476 }
 service-reel .scene {
   min-height:var(--screen);
+  min-height:100dvh;
   padding:clamp(80px,12svh,130px) 7vw 40px;
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -135,26 +136,24 @@ service-reel .scene-ai {background:linear-gradient(0deg,#06051d 30%,#061434)}
 
 service-reel .reel-stage {
   display:block;
-  background:#000;
+  background:#f4f2ed;
 }
 service-reel .scene {
   min-width:0;
-  border-radius:36px 36px 0 0;
-  transform-origin:50% 20%;
+  --edge:min(clamp(24px,3vw,36px),var(--distance,0px));
+}
+service-reel[playing] .scene:not(:first-of-type) {
+  /* Only the leading edge is rounded. Close the corners as it docks. */
+  border-radius:var(--edge,0px) var(--edge,0px) 0 0;
 }
 @media (prefers-reduced-motion:no-preference) {
   service-reel[playing] .scene {
     position:sticky;
     top:var(--pin);
-    transform:translateY(calc(-6svh * var(--cover,0))) scale(calc(1 - .14 * var(--cover,0)));
-    box-shadow:0 -30px 80px #0008;
+    box-shadow:0 -14px 42px #0003;
   }
   .reel-copy {translate:0 calc((1 - var(--enter,1))*90px);opacity:var(--enter,1)}
   .reel-art {translate:0 calc((1 - var(--enter,1))*180px)}
-  .scene::after {
-    content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-    background:#000;opacity:calc(.55 * var(--cover,0));
-  }
 }
 
 /* Security occupies a single full-bleed chessboard, with the two pieces
@@ -200,5 +199,3 @@ service-reel .scene-security h2 {font-size:min(6.45vw,11svh)}
   .knight-blue {right:max(1%,calc(50% - 28svh))}
   .chess-floor {top:78%;background-size:22vw 22vw}
 }
-
-@media(max-width:780px){service-reel .scene{border-radius:24px 24px 0 0}}
