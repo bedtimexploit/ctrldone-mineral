@@ -1,4 +1,77 @@
 ---
-import ServiceBook from '../components/ServiceBook.astro';
+import Base from '../layouts/Base.astro';
+import { stories, servicePath } from '../data/stories.js';
+import '../styles/service-reel.css';
+
+const order = ['web','ai','security','data','seo','network'];
+const services = order.map(id => stories.find(s => s.id === id)!);
+const b = import.meta.env.BASE_URL;
+const blends = ['garnet','midnight','onyx'];
+const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
 ---
-<ServiceBook/>
+<Base title="Services" description="Websites, AI and automation, cybersecurity, data, marketing and networks from ctrldone.">
+  <h1 class="sr-only">Our services</h1>
+  <service-reel>
+    <section class="reel-stage" aria-label="Services">
+      {services.map((s,i) => (
+        <article id={s.id} class={'scene scene-' + s.id} aria-labelledby={'heading-'+s.id}>
+          <div class="reel-copy">
+            <small><b>0{i+1}</b> / 06</small>
+            <h2 id={'heading-'+s.id}>{s.title.split(' ').map(word => <span>{word} </span>)}</h2>
+            <p>{s.detail}</p>
+            <a href={servicePath(s)}>Explore the service <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15L15 3M4 3H15V14"/></svg></span></a>
+          </div>
+          <div class="reel-art" aria-hidden="true">
+            <div class="reel-depth">
+              {s.id === 'web' && <>
+                <div class="blend-orbit"></div>
+                <div class="bottles">
+                  {blends.map((name,n) => <img src={b+'cases/focus-'+name+'.webp'} alt="" fetchpriority={n?'low':'high'} width="572" height="852" />)}
+                </div>
+                <div class="swatch">{blends.map(() => <i></i>)}</div>
+                <div class="basket">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16l1 14H3ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
+                  <span>Add to bag</span><span>Added ✓</span>
+                </div>
+                <svg class="shop-cursor" viewBox="0 0 32 36"><path d="M2 2L28 21L16 22L10 33Z" fill="#151515" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
+              </>}
+              {s.id === 'ai' && <>
+                <canvas width="600" height="600"></canvas>
+                <div class="reel-message ask">Is my order ready?</div>
+                <div class="reel-message reply">Ready for pickup <b>✓</b></div>
+              </>}
+              {s.id === 'security' && <>
+                <div class="duel">
+                  {[0,1].map(() => <img loading="lazy" src={b+'visuals/reel/knights.webp'} alt="" width="1254" height="1254"/>)}
+                  <div class="scan"></div>
+                  <svg class="seal" viewBox="0 0 60 66"><path fill="#eefaff" d="M30 1L57 11V32Q57 51 30 65Q3 51 3 32V11Z"/><path d="M17 31L27 41L44 23" stroke="#081021" stroke-width="5" fill="none"/></svg>
+                </div>
+              </>}
+              {s.id === 'data' && <canvas width="600" height="600"></canvas>}
+              {s.id === 'seo' && <>
+                <div class="photos">
+                  {photos.map(photo => <img loading="lazy" src={b+'visuals/reel/'+photo+'.webp'} alt=""/>)}
+                </div>
+                <div class="reel-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>Coffee near me</span></div>
+              </>}
+              {s.id === 'network' && <canvas width="600" height="600"/>}
+            </div>
+          </div>
+        </article>
+      ))}
+      <div class="slice" aria-hidden="true"></div>
+      <div class="reel-controls" role="group" aria-label="Browse services">
+        <button data-step="-1" aria-label="Previous service">←</button>
+        <div class="stops">
+          {services.map(s => <button aria-label={s.title} aria-controls={s.id}></button>)}
+        </div>
+        <button data-step="1" aria-label="Next service">→</button>
+        <button class="reel-pause" aria-label="Pause motion"></button>
+        <span class="sr-only" role="status"></span>
+      </div>
+    </section>
+  </service-reel>
+</Base>
+<script>
+  import '../scripts/service-reel.js';
+</script>
