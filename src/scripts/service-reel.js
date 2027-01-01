@@ -3,7 +3,7 @@ import { CustomEase } from 'gsap/CustomEase';
 import { drawScene, signal } from './reel-art.js';
 
 gsap.registerPlugin(CustomEase);
-const glide = CustomEase.create('reelGlide', '0.68,0.04,0.18,1');
+const glide = CustomEase.create('reelGlide', '0.38,0.08,0.2,1');
 const clamp = gsap.utils.clamp;
 
 function animateArt(scene) {
@@ -74,27 +74,73 @@ function animateArt(scene) {
   return loop;
 }
 
-// A soft, travelling edge reveals the incoming panel. Its leading haze
-// matches the destination surface in either scroll direction.
+// Slide a pre-painted fog strip with the card. Only transform and opacity
+// change on the large layers, avoiding a new full-screen mask each frame.
 function transition(old, next, slice, direction, controls) {
-  const from = direction>0 ? 'bottom' : 'top';
   const color = getComputedStyle(next).getPropertyValue('--surface');
-  const motion = gsap.timeline({defaults:{ease:glide}});
-  const front = {y:0};
-  const mask = () => {
-    next.style.maskImage = `linear-gradient(to ${from==='bottom'?'top':'bottom'},black ${front.y-22}%, transparent ${front.y}%)`;
-  };
-  mask();
-  slice.style.background = `linear-gradient(to ${from}, transparent, ${color} 60%, transparent)`;
-  return motion
-    .to(old.children,{yPercent:-direction*20,scale:.82,opacity:0,duration:.82},0)
-    .fromTo(slice,{yPercent:direction>0?200:-100,autoAlpha:.92},
-      {yPercent:direction>0?-100:200,duration:.96},0)
-    .to(front,{y:125,duration:.9,onUpdate:mask},.04)
-    .to(controls,{color:getComputedStyle(next).color,duration:.18},direction>0?.22:.53)
-    .from(next.querySelector('.reel-art'),{yPercent:direction*45,scale:1.24,rotation:direction*9,duration:1.06},.03)
+  const edge = direction > 0 ? 'bottom' : 'top';
+  slice.style.background = `linear-gradient(to ${edge},transparent,${color} 98%)`;
+  slice.style.top = direction > 0 ? '-32%' : '100%';
+  return gsap.timeline({defaults:{ease:glide}})
+    .to(old.children,{yPercent:-direction*12,scale:.92,opacity:0,duration:.48},0)
+    .fromTo(next,{yPercent:direction*100},{yPercent:0,duration:.56},0)
+    .fromTo(slice,{yPercent:direction*312.5},{yPercent:0,duration:.56},0)
+    .fromTo(slice,{autoAlpha:0},{autoAlpha:1,duration:.1,ease:'none'},0)
+    .to(controls,{color:getComputedStyle(next).color,duration:.14},direction>0?.04:.29)
+    .from(next.querySelector('.reel-art'),{yPercent:-direction*25,scale:1.12,rotation:direction*5,duration:.68},0)
     .from(next.querySelectorAll('small,h2 span,p,a'),
-      {opacity:0,y:direction*64,rotationX:direction*48,stagger:.046,duration:.7,ease:'power3.out'},.45);
+      {opacity:0,y:direction*34,stagger:.026,duration:.4,ease:'power2.out'},.17);
+}
+
+// Convert a wheel burst or one finger swipe into a single service change.
+// Leave page boundaries, pinch zoom, horizontal gestures and normal links alone.
+function gestures(target, navigate, signal) {
+  let lastWheel = -Infinity, distance = 0, consumed = false, touch;
+  const options = {signal, passive:false};
+  target.addEventListener('wheel', event => {
+    if (!event.cancelable || event.ctrlKey || event.shiftKey || event.metaKey ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    const direction = Math.sign(delta);
+    if (event.timeStamp-lastWheel > 160 || direction*distance < 0) {
+      consumed = false;
+      distance = 0;
+    }
+    lastWheel = event.timeStamp;
+    distance += delta;
+    if (consumed) {
+      event.preventDefault();
+      return;
+    }
+    const ready = Math.abs(distance) >= 32;
+    if (navigate(direction,ready)) {
+      event.preventDefault();
+      consumed = ready;
+    }
+  },options);
+
+  target.addEventListener('touchstart', event => {
+    const point = event.touches[0];
+    touch = event.touches.length===1 ? {x:point.clientX,y:point.clientY,handled:false} : null;
+  }, {signal,passive:true});
+  target.addEventListener('touchmove', event => {
+    if (!touch || !event.cancelable || event.touches.length!==1) return;
+    const dx = touch.x-event.touches[0].clientX;
+    const dy = touch.y-event.touches[0].clientY;
+    if (touch.handled) {
+      event.preventDefault();
+      return;
+    }
+    if (Math.abs(dx)>=Math.abs(dy)) {
+      touch=null;
+      return;
+    }
+    const ready = Math.abs(dy)>=34;
+    if (navigate(Math.sign(dy),ready)) {
+      event.preventDefault();
+      touch.handled=ready;
+    } else touch=null;
+  },options);
 }
 
 class ServiceReel extends HTMLElement {
@@ -116,40 +162,37 @@ class ServiceReel extends HTMLElement {
     const art = scenes.map(animateArt);
     const last = scenes.length-1;
     let current = -1, step = 0, paused = false, visible = true;
-    let raf = 0, previous = 0, lastSignal = -100, time = 0;
-    let move, tilt, accent;
+    let raf = 0, previous = 0, time = 0;
+    let move, tilt;
     const top = () => this.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).top);
     function finish() {
       if (!move) return;
       move.kill();
       move = null;
       slice.style.visibility='hidden';
-      for (const scene of scenes) {
-        scene.classList.remove('exiting');
-        scene.style.maskImage='';
-        gsap.set([...scene.children,...scene.querySelectorAll('small,h2 span,p,a')],{clearProps:'transform,opacity'});
-      }
+      const scene = scenes[current];
+      const old = stage.querySelector('.exiting');
+      old.classList.remove('exiting');
+      gsap.set([scene,...old.children,...scene.querySelectorAll('.reel-art,small,h2 span,p,a')],
+        {clearProps:'transform,opacity'});
+      playback();
     }
     function running() {
       return !paused && visible && !document.hidden && current>=0;
     }
     function tick(now) {
       raf = 0;
-      if (!running()) return;
+      if (!running() || move || !canvases[current]) return;
       if (now-previous>=30) {
         time += Math.min(50,now-previous)/1000;
         previous=now;
-        if (canvases[current]) drawScene(canvases[current],time);
-        if (now-lastSignal>90) {
-          signal(field,time,accent);
-          lastSignal=now;
-        }
+        drawScene(canvases[current],time);
       }
       raf=requestAnimationFrame(tick);
     }
     function playback() {
       art.forEach((loop,i)=>loop.paused(!running() || i!==current));
-      if (running() && !raf) raf=requestAnimationFrame(tick);
+      if (running() && canvases[current] && !move && !raf) raf=requestAnimationFrame(tick);
     }
     function select(index, animate=true) {
       if (index===current) return;
@@ -168,8 +211,7 @@ class ServiceReel extends HTMLElement {
       controls.querySelector('[data-step="1"]').disabled=index===last;
       controls.querySelector('[role=status]').textContent=next.querySelector('h2').textContent.trim();
       next.prepend(field);
-      accent=getComputedStyle(next).getPropertyValue('--tone');
-      signal(field,time,accent);
+      signal(field,0,getComputedStyle(next).getPropertyValue('--tone'));
       if (canvases[index]) drawScene(canvases[index],time);
       playback();
       if (paused && !art[index].time()) art[index].pause(2.3);
@@ -179,7 +221,7 @@ class ServiceReel extends HTMLElement {
         move.eventCallback('onComplete',finish);
       } else controls.style.color=getComputedStyle(next).color;
     }
-    // Read native scrolling without cancelling wheel, touch or keyboard events.
+    // Keep the browser scrollbar, history and direct service links in sync.
     const sample = () => {
       if (step) select(clamp(0,last,Math.round(-top()/step)));
     };
@@ -188,9 +230,25 @@ class ServiceReel extends HTMLElement {
       window.scrollTo({top:scrollY + top() + index*step,behavior:'instant'});
       select(index);
     };
+    const navigate = (direction,ready)=>{
+      if (!step || document.body.matches('.menu-open,.chat-open')) return false;
+      const offset=-top();
+      if (offset < -2) return false;
+      // A fling up from the footer should land at the last card first.
+      const index=offset>last*step+2 && direction<0 ? last : current+direction;
+      if (index<0 || index>last) return false;
+      if (ready) jump(index);
+      return true;
+    };
+    for (const target of [stage,document.querySelector('.site-header'),document.querySelector('.site-footer')]) {
+      if (target) gestures(target,navigate,controller.signal);
+    }
     const hashJump = () => jump(scenes.findIndex(s=>'#'+s.id===location.hash));
     const layout = () => {
       const stack = reduced.matches || innerHeight < (innerWidth<=780 ? 635 : 560);
+      // The mobile browser chrome can resize without changing the svh stage.
+      if (step && !stack && field.height===stage.offsetHeight &&
+          field.width===Math.min(stage.offsetWidth,1680)) return;
       this.toggleAttribute('playing',!stack);
       finish();
       tilt?.kill();
@@ -209,13 +267,15 @@ class ServiceReel extends HTMLElement {
         return;
       }
       const height=stage.offsetHeight;
+      const preserve = step && Math.abs(top()+step*current)<2;
       step=Math.round(height*.78);
-      this.style.height=height+(last+.48)*step+'px';
+      this.style.height=height+last*step+'px';
       field.width=Math.min(stage.offsetWidth,1680);
       field.height=height;
-      sample();
+      if (preserve) jump(current);
+      else sample();
       controls.style.color=getComputedStyle(scenes[current]).color;
-      signal(field,time,accent);
+      signal(field,0,getComputedStyle(scenes[current]).getPropertyValue('--tone'));
     };
     on(window,'scroll',sample);
     on(window,'resize',layout);
@@ -244,7 +304,7 @@ class ServiceReel extends HTMLElement {
       playback();
     });
     on(stage,'pointermove',e=>{
-      if (!running() || e.pointerType!=='mouse') return;
+      if (!running() || move || e.pointerType!=='mouse') return;
       tilt=gsap.to(scenes[current].querySelector('.reel-depth'),{
         '--ry':(e.clientX/innerWidth-.5)*18+'deg',
         '--rx':(.5-e.clientY/innerHeight)*12+'deg',
@@ -265,8 +325,9 @@ class ServiceReel extends HTMLElement {
     this.dispose=()=>{
       controller.abort();
       observer.disconnect();
-      cancelAnimationFrame(raf);
+      visible=false;
       finish();
+      cancelAnimationFrame(raf);
       tilt?.kill();
       art.forEach(loop=>loop.revert());
       field.remove();

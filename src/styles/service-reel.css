@@ -141,7 +141,7 @@ service-reel :focus-visible {outline-color:currentColor}
 .swatch i:nth-child(3) {background:#262626}
 .swatch i:first-child {outline:.3cqw solid currentColor}
 .shop-cursor {position:absolute;width:7%;bottom:6%;right:9%;filter:drop-shadow(0 1cqw .8cqw #0003)}
-.reel-message {background:#ffffff19;color:white;border:1px solid #ffffff30;backdrop-filter:blur(16px)}
+.reel-message {background:#282948;color:white;border:1px solid #ffffff30}
 .ask {top:12%;left:0;border-bottom-left-radius:1cqw}
 .reply {bottom:12%;right:0;background:#c1c2ff;color:#131133;border-bottom-right-radius:1cqw}
 .duel {position:absolute;inset:0;overflow:hidden;mask-image:linear-gradient(transparent,#000 12% 78%,transparent)}
@@ -166,7 +166,13 @@ service-reel :focus-visible {outline-color:currentColor}
 service-reel .scene-ai {background:linear-gradient(0deg,#06051d 30%,#061434)}
 .reel-signal {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .scene > .reel-art {z-index:1}
-.slice {height:52%;bottom:auto;filter:blur(8px)}
+.slice {height:32%;bottom:auto}
+@keyframes reel-drift {
+  from {transform:translate3d(-3%, -4%, 0) scale(1.12)}
+  to {transform:translate3d(3%, 4%, 0) scale(1.12)}
+}
+.reel-signal {animation:reel-drift 9s ease-in-out infinite alternate}
+service-reel[paused] .reel-signal {animation-play-state:paused}
 .scene-security .duel {mix-blend-mode:screen}
 .scene {position:relative;isolation:isolate}
 .scene-data .reel-depth {background:radial-gradient(ellipse at 50% 67%, #021e2280, transparent 60%)}
