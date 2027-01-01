@@ -1,9 +1,9 @@
 @font-face{font-family:ReelGeist;src:url('/fonts/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
 body:has(service-reel) { --sans:ReelGeist,system-ui,sans-serif; font-family:var(--sans) }
-html:has(service-reel) {scroll-padding-top:var(--header-h);scroll-behavior:auto}
+html:has(service-reel) {scrollbar-gutter:auto;scroll-padding-top:var(--header-h);scroll-behavior:auto}
 body:has(service-reel) .site-header.is-away {transform:none!important;pointer-events:auto!important}
 service-reel {
-  --screen:calc(100svh - var(--header-h));
+  --screen:calc(100dvh - var(--header-h));
   --gutter:clamp(32px,7vw,160px);
   display:block;
   position:relative;
@@ -134,22 +134,14 @@ service-reel .scene-ai {background:linear-gradient(0deg,#06051d 30%,#061434)}
 }
 
 service-reel .reel-stage {
-  --space:clamp(12px,2vw,32px);
   display:block;
-  padding:var(--space);
   background:#eae8e3;
 }
 service-reel .scene {
   min-width:0;
-  min-height:calc(var(--screen) - 2 * var(--space));
-  padding-inline:calc(var(--gutter) - var(--space));
   padding-bottom:5svh;
-  border-radius:clamp(20px,2.4vw,40px);
-  box-shadow:0 4px 14px #2018100a,0 0 0 1px #20181012;
   transform-origin:50% 20%;
 }
-.reel-anchor {scroll-margin-top:var(--space)}
-.scene + .reel-anchor {height:var(--space);position:relative;top:var(--space)}
 @media (prefers-reduced-motion:no-preference) {
   service-reel[playing] .scene {
     position:sticky;
