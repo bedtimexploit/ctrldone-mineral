@@ -1,9 +1,9 @@
 @font-face{font-family:ReelGeist;src:url('/fonts/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
 body:has(service-reel) { --sans:ReelGeist,system-ui,sans-serif; font-family:var(--sans) }
-html:has(service-reel) {scrollbar-gutter:auto;scroll-padding-top:var(--header-h);scroll-behavior:auto}
-body:has(service-reel) .site-header.is-away {transform:none!important;pointer-events:auto!important}
+html:has(service-reel) {scroll-padding-top:0;scroll-behavior:auto}
+
 service-reel {
-  --screen:calc(100dvh - var(--header-h));
+  --screen:100svh;
   --gutter:clamp(32px,7vw,160px);
   display:block;
   position:relative;
@@ -18,11 +18,11 @@ service-reel {
 .scene-network { --surface:#d4ebeb; --ink-color:#082a35; --tone:#006476 }
 service-reel .scene {
   min-height:var(--screen);
-  padding:4svh var(--gutter) 8svh;
+  padding:clamp(80px,12svh,130px) 7vw 40px;
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:center;
-  gap:2vw;
+  gap:4vw;
   background:var(--surface);
   color:var(--ink-color);
   overflow:hidden;
@@ -63,8 +63,8 @@ service-reel :focus-visible {outline-color:currentColor}
   service-reel {--gutter:6vw}
   service-reel .scene {
     grid-template-columns:100%; grid-template-rows:auto 1fr;
-    padding-block:clamp(18px,4svh,55px) 76px;
-    gap:1svh;
+    padding:80px 24px 24px;
+    gap:16px;
   }
   .reel-art {width:min(85vw,40svh);max-height:100%;min-height:0}
   service-reel .scene h2 {font-size:clamp(36px,min(10.6vw,6.3svh),70px); margin:12px 0}
@@ -135,23 +135,25 @@ service-reel .scene-ai {background:linear-gradient(0deg,#06051d 30%,#061434)}
 
 service-reel .reel-stage {
   display:block;
-  background:#eae8e3;
+  background:#000;
 }
 service-reel .scene {
   min-width:0;
-  padding-bottom:5svh;
+  border-radius:36px 36px 0 0;
   transform-origin:50% 20%;
 }
 @media (prefers-reduced-motion:no-preference) {
   service-reel[playing] .scene {
     position:sticky;
     top:var(--pin);
-    transform:translateY(calc(-4svh * var(--cover,0))) scale(calc(1 - .12 * var(--cover,0)));
-    box-shadow:0 -14px 48px #11121a26;
+    transform:translateY(calc(-6svh * var(--cover,0))) scale(calc(1 - .14 * var(--cover,0)));
+    box-shadow:0 -30px 80px #0008;
   }
+  .reel-copy {translate:0 calc((1 - var(--enter,1))*90px);opacity:var(--enter,1)}
+  .reel-art {translate:0 calc((1 - var(--enter,1))*180px)}
   .scene::after {
     content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-    background:#090918;opacity:calc(.32 * var(--cover,0));
+    background:#000;opacity:calc(.55 * var(--cover,0));
   }
 }
 
@@ -198,3 +200,5 @@ service-reel .scene-security h2 {font-size:min(6.45vw,11svh)}
   .knight-blue {right:max(1%,calc(50% - 28svh))}
   .chess-floor {top:78%;background-size:22vw 22vw}
 }
+
+@media(max-width:780px){service-reel .scene{border-radius:24px 24px 0 0}}

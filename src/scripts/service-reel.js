@@ -99,6 +99,13 @@ class ServiceReel extends HTMLElement {
     });
     let frame = 0;
     const painted = [];
+    const covers = scenes.map(()=>0);
+    const entries = scenes.map(()=>0);
+    function ease(from,to) {
+      if (Math.abs(to-from)<.002) return to;
+      schedule();
+      return from+(to-from)*.12;
+    }
     function render() {
       frame = 0;
       const still = reduced.matches || document.hidden;
@@ -114,7 +121,10 @@ class ServiceReel extends HTMLElement {
         const cover = still ? 0 : Math.max(0, Math.min(1,(bottom-next)/(bottom-inset)));
         const scene = scenes[i];
         scene.style.setProperty('--pin',pin+'px');
-        scene.style.setProperty('--cover',cover);
+        covers[i] = still ? 0 : ease(covers[i],cover);
+        entries[i] = still ? 1 : ease(entries[i], Math.max(0,Math.min(1,1.25-start/bottom)));
+        scene.style.setProperty('--cover',covers[i].toFixed(3));
+        scene.style.setProperty('--enter',entries[i].toFixed(3));
         if (start >= bottom || !heights[i]) continue;
         const phase = still ? 0 : Math.max(-1,Math.min(1,(inset-start)/heights[i]));
         if (painted[i] !== phase) {
