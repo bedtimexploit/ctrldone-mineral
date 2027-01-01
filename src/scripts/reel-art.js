@@ -97,7 +97,7 @@ export function drawScene(canvas, t) {
   ctx.scale(size/600,size/600);
   ctx.translate(300,300);
   const paint = {ai:intelligence, data:sales, network};
-  paint[canvas.closest('article').id](ctx,t);
+  paint[canvas.closest('article').dataset.service](ctx,t);
   ctx.restore();
 }
 

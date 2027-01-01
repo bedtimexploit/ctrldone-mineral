@@ -14,7 +14,8 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
   <service-reel data-scroll-native>
     <section class="reel-stage" aria-label="Services">
       {services.map((s,i) => (
-        <article id={s.id} class={'scene scene-' + s.id} aria-labelledby={'heading-'+s.id}>
+        <div class="reel-anchor" id={s.id} aria-hidden="true"></div>
+        <article data-service={s.id} class={'scene scene-' + s.id} aria-labelledby={'heading-'+s.id}>
           <div class="reel-copy">
             <small><b>0{i+1}</b> / 06</small>
             <h2 id={'heading-'+s.id}>{s.title.split(' ').map(word => <span>{word} </span>)}</h2>
@@ -61,14 +62,6 @@ const photos = ['coffee-flatlay','coffee-croissant-detail','coffee-croissant'];
             </div>
           </div>
           )}
-          <div class="reel-controls" role="group" aria-label={s.title + " navigation"}>
-            <button disabled={i===0} data-step="-1" aria-label="Previous service">←</button>
-            <div class="stops">
-              {services.map((s,j) => <button aria-current={i===j?"true":"false"} aria-label={s.title} aria-controls={s.id}></button>)}
-            </div>
-            <button disabled={i===services.length-1} data-step="1" aria-label="Next service">→</button>
-            <button class="reel-pause" aria-label="Pause motion"></button>
-          </div>
         </article>
       ))}
     </section>

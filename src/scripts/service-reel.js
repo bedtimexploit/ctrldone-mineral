@@ -4,7 +4,7 @@ import { drawScene, signal } from './reel-art.js';
 function makeTimeline(scene) {
   const q = s => [...scene.querySelectorAll(s)];
   const loop = gsap.timeline({paused:true, defaults:{ease:'power2.inOut'}});
-  switch (scene.id) {
+  switch (scene.dataset.service) {
     case 'web': {
       const [bottles] = q('.bottles');
       const products = q('.bottles img');
@@ -82,7 +82,7 @@ class ServiceReel extends HTMLElement {
     const on = (target,event,fn) => target.addEventListener(event,fn,{signal:controller.signal,passive:event==='scroll'});
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const scenes = [...this.querySelectorAll('.scene')];
-    const pauses = [...this.querySelectorAll('.reel-pause')];
+    const anchors = [...this.querySelectorAll('.reel-anchor')];
     const canvases = scenes.map(scene => scene.querySelector('canvas'));
     const art = scenes.map(makeTimeline);
     const fields = canvases.map((canvas,i) => {
@@ -97,21 +97,29 @@ class ServiceReel extends HTMLElement {
       scene.prepend(field);
       return field;
     });
-    let paused = false, frame = 0;
+    let frame = 0;
     const painted = [];
     function render() {
       frame = 0;
-      const still = paused || reduced.matches || document.hidden;
-      const rects = scenes.map(scene => scene.getBoundingClientRect());
+      const still = reduced.matches || document.hidden;
+      const starts = anchors.map(anchor => anchor.getBoundingClientRect().top);
+      const heights = scenes.map(scene => scene.offsetHeight);
       const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const bottom = innerHeight;
-      for (const [i,rect] of rects.entries()) {
-        if (rect.bottom <= top || rect.top >= bottom || !rect.height) continue;
+      const inset = top + parseFloat(getComputedStyle(anchors[0]).scrollMarginTop);
+      for (const [i,start] of starts.entries()) {
+        // Tall cards scroll to their bottom edge before pinning.
+        const pin = Math.min(inset, bottom - heights[i]);
+        const next = starts[i+1] ?? Infinity;
+        const cover = still ? 0 : Math.max(0, Math.min(1,(bottom-next)/(bottom-inset)));
         const scene = scenes[i];
-        const phase = still ? 0 : Math.max(-1,Math.min(1,(top-rect.top)/rect.height));
+        scene.style.setProperty('--pin',pin+'px');
+        scene.style.setProperty('--cover',cover);
+        if (start >= bottom || !heights[i]) continue;
+        const phase = still ? 0 : Math.max(-1,Math.min(1,(inset-start)/heights[i]));
         if (painted[i] !== phase) {
           painted[i] = phase;
-          if (cue[scene.id]) art[i].time(cue[scene.id](phase));
+          if (cue[scene.dataset.service]) art[i].time(cue[scene.dataset.service](phase));
           if (canvases[i]) {
             drawScene(canvases[i],2.4+phase*2.4);
             fields[i].style.transform = `translate3d(${phase*3}%,${phase*4}%,0) scale(1.12)`;
@@ -129,34 +137,6 @@ class ServiceReel extends HTMLElement {
     const layout = new ResizeObserver(schedule);
     scenes.forEach(scene=>layout.observe(scene));
 
-    // Only explicit navigation controls move the viewport. The browser
-    // handles swipes, wheels, fragments, focus, and back/forward restoration.
-    scenes.forEach((scene,index)=>{
-      const controls = scene.querySelector('.reel-controls');
-      const stops = [...controls.querySelectorAll('.stops button')];
-      function go(target) {
-        if (!scenes[target]) return;
-        scenes[target].scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
-        scenes[target].querySelector('.stops [aria-current=true]').focus({preventScroll:true});
-      }
-      stops.forEach((button,i)=>on(button,'click',()=>go(i)));
-      controls.querySelectorAll('[data-step]').forEach(button=>{
-        on(button,'click',()=>go(index+Number(button.dataset.step)));
-      });
-      on(controls,'keydown',event=>{
-        if (event.key!=='ArrowRight' && event.key!=='ArrowLeft') return;
-        event.preventDefault();
-        go(index+(event.key==='ArrowRight'?1:-1));
-      });
-      on(pauses[index],'click',()=>{
-        paused=!paused;
-        this.toggleAttribute('paused',paused);
-        for (const button of pauses) {
-          button.setAttribute('aria-label',paused?'Play motion':'Pause motion');
-        }
-        schedule();
-      });
-    });
     const mode = () => {
       this.toggleAttribute('playing',!reduced.matches);
       schedule();
@@ -169,8 +149,6 @@ class ServiceReel extends HTMLElement {
       cancelAnimationFrame(frame);
       art.forEach(loop=>loop.revert());
       fields.forEach(field=>field?.remove());
-      this.removeAttribute('paused');
-      pauses.forEach(button=>button.setAttribute('aria-label','Pause motion'));
     };
   }
   disconnectedCallback() {
